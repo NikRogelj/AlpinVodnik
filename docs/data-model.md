@@ -12,22 +12,13 @@ erDiagram
         int id PK
         string email UK
         string role
+        string username
     }
-    ORDER {
+    MOUNTAIN {
         int id PK
-        int userId FK
-        datetime createdAt
+        string ime 
     }
-    ORDER_ITEM {
-        int orderId PK, FK
-        int productId PK, FK
-        int quantity
-    }
-    PRODUCT {
-        int id PK
-        string name
-        decimal price
-    }
+
 ```
 
 ## Entities
