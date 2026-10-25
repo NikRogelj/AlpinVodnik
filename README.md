@@ -6,8 +6,8 @@
 
 | Name | GitHub | Main responsibilities |
 |------|--------|-----------------------|
-| Nik Rogelj | @NikRogelj | Admin |
-| Erazem Kržišnik | @ErazemKrzisnik | Admin |
+| Nik Rogelj | @NikRogelj | Frontend |
+| Erazem Kržišnik | @ErazemKrzisnik | Backend |
 
 <!-- Lab repository: one row. Project repository: both team members. -->
 
