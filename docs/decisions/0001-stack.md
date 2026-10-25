@@ -1,7 +1,7 @@
 # Tech Stack
 
 ## Kontekst
-Razvijamo spletno aplikacijo za slovenske gornike in pohodnike, ki omogoča iskanje vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov, pregled fotografij ter načrtovanje pohodov. Aplikacija se osredotoča na tekstovne opise, strukturirane podatke in uporabniške vsebine, zato **ne vključuje** interaktivnih zemljevidov ali GPS sledenja.
+Razvijamo specializirano spletno aplikacijo za alpiniste in gornike, ki omogoča iskanje gorskih vrhov, pregled tehničnih opisov alpinističnih smeri, podatkov o oceni težavnosti (npr. UIAA), dolžini in karakteristiki vzponov, pregled fotografij sten ter načrtovanje resnejših gorskih tur. Aplikacija je namenjena zahtevnim vzponom, zimskemu in letnemu alpinizmu ter se osredotoča na strukturirane podatke o stenah, smereh in varnostnih napotkih, zato ne vključuje klasičnih sprehajalnih poti ali GPS sledenja.
 
 ## Odločitev
 Za razvoj aplikacije izbiramo naslednji tehnološki sklad:
