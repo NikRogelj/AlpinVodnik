@@ -1,4 +1,4 @@
-# ADR 0001: Izbira tehnološkega sklada (Tech Stack)
+# Tech Stack
 
 ## Kontekst
 Razvijamo spletno aplikacijo za slovenske gornike in pohodnike, ki omogoča iskanje vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov, pregled fotografij ter načrtovanje pohodov. Aplikacija se osredotoča na tekstovne opise, strukturirane podatke in uporabniške vsebine, zato **ne vključuje** interaktivnih zemljevidov ali GPS sledenja.
