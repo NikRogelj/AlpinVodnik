@@ -1,27 +1,20 @@
 # ADR 0001: Izbira tehnološkega sklada (Tech Stack)
 
-## Status
-Potrjeno / V veljavi
-
 ## Kontekst
-Razvijamo spletno aplikacijo za slovenske gornike in pohodnike, ki omogoča iskanje vrhov, pregled poti, interaktivne zemljevide, načrtovanje pohodov in shranjevanje uporabniških podatkov (fotografije, beleženje tur). Sistem zahteva učinkovito obdelavo geografskih podatkov (koordinate poti, meje gorovij, lokacije vrhov) in odziven uporabniški vmesnik.
+Razvijamo spletno aplikacijo za slovenske gornike in pohodnike, ki omogoča iskanje vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov, pregled fotografij ter načrtovanje pohodov. Aplikacija se osredotoča na tekstovne opise, strukturirane podatke in uporabniške vsebine, zato **ne vključuje** interaktivnih zemljevidov ali GPS sledenja.
 
 ## Odločitev
-Za razvoj aplikacije izzivov primerno izbiramo naslednji tehnološki sklad:
+Za razvoj aplikacije izbiramo naslednji tehnološki sklad:
 
-### 1. Zaledni del (Backend)
-- **Jezik / Okvir (Framework):** Node.js z ogrodjem **Express.js** (ali Python z ogrodjem **FastAPI** – izbira glede na obstoječ ekosistem, tukaj privzamemo Node.js/TypeScript ali FastAPI zaradi odlične podpore za geoprostorske poizvedbe). Naj bo **FastAPI (Python)** ali **Node.js (TypeScript)**. V tem dokumentu definiramo **Node.js + TypeScript** za enotnost s spletnim vmesnikom ali **Python + FastAPI** zaradi napredne obdelave podatkov. Izberimo **Node.js (TypeScript)** za hiter razvoj API-jev.
-- **Podatkovna baza:** **PostgreSQL z razširitvijo PostGIS**. Ključna izbira za shranjevanje geografskih točk (vrhovi, izhodišča), linij (planinske poti) in poligonov (gorovja, območja).
+### 1.Backend
+- **Jezik in ogrodje:** **Python z ogrodjem FastAPI**. Izbran je zaradi izjemne hitrosti izvajanja, avtomatskega generiranja API dokumentacije (Swagger/OpenAPI), preproste validacije podatkov (preko Pydantic) in odlične podpore za asinhrono programiranje.
 
-### 2. Čelni del (Frontend)
-- **Ogrodje:** **React** (z Vite) ali **Next.js** (zaradi SEO optimizacije opisov vrhov in poti).
-- **Styling:** **Tailwind CSS** za hiter, odziven in sodoben vizualni dizajn.
-- **Zemljevidi in GIS:** **Leaflet.js** (ali Mapbox GL JS) z integracijo OpenStreetMap / slovenske planinske kartografije za prikaz poti in vrhov.
+### 2.Database
+- **Relacijska baza:** **PostgreSQL**. Uporablja se za zanesljivo in varno hrambo relacijskih podatkov (uporabniki, gorovja, vrhovi, poti, ocene in načrti pohodov) brez potrebe po kompleksnih prostorskih razširitvah (PostGIS), saj se lokacije in poti obravnavajo opisno.
 
-### 3. Infrastruktura in DevOps
+### 3.Frontend
+- **Ogrodje:** **React** (z Vite) za gradnjo odzivne in modularne enostranske aplikacije (SPA).
+- **Oblikovanje (Styling):** **Tailwind CSS** za hiter, skladen in sodoben vizualni dizajn ter popolno odzivnost na vseh napravah.
+
+### 4. Infrastruktura in DevOps
 - **Upravljanje kode:** Git & GitHub.
-- **Zasloni in gostovanje:** Vercel (Frontend), Render ali Railway (Backend), Supabase / Managed PostgreSQL (Podatkovna baza s PostGIS).
-
-## Posledice
-- **Prednosti:** PostGIS omogoča izjemno hitro računanje razdalj, bližnjih vrhov in tras. TypeScript zagotavlja tipsko varnost na celotnem skladu.
-- **Slabosti:** Potrebno je predznanje dela s prostorskimi podatki (GeoJSON, koordinatni sistemi kot WGS84 / EPSG:4326).
