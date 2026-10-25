@@ -1,12 +1,12 @@
 # Project Proposal
 
 ## Problem
-<!-- Who has what problem? Why does it matter? -->
+Ljubitelji gora in pohodniki v Sloveniji se prepogosto soočajo s težavo razpršenih, nepreglednih ali zastarelih informacij o planinskih poteh, trenutnih razmerah in zahtevnosti vrhov. Načrtovanje varnega in ustreznega izleta zahteva brskanje po več virih hkrati, kar otežuje orientacijo, povečuje tveganje za izbiro neustrezne poti (glede na fizično pripravljenost ali vreme) ter zmanjšuje varnost v gorah. Aplikacija rešuje ta problem z zbiranjem preverjenih podatkov, opisov poti, zemljevidov in fotografij na enem mestu.
 
 ## Users and roles
 | Role | Description | What they can do |
 |------|-------------|------------------|
-| | | |
+| Admin |  | |
 | | | |
 
 ## User stories
