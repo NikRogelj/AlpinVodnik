@@ -2,6 +2,8 @@
 
 > Spletna aplikacija je namenjena ljubiteljem gora in pohodništva. Uporabnikom omogoča iskanje gorskih vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov ter ogled fotografij in zemljevidov. Njena glavna funkcija je pomoč pri načrtovanju pohodov, orientaciji v gorah in pridobivanju koristnih informacij za varno obiskovanje slovenskih gora.
 
+> Spletna aplikacija je namenjena ljubiteljem gora in pohodništva. Uporabnikom omogoča iskanje gorskih vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov ter ogled fotografij in zemljevidov. Njena glavna funkcija je pomoč pri načrtovanju pohodov, orientaciji v gorah in pridobivanju koristnih informacij za varno obiskovanje slovenskih gora.
+
 ## Authors
 
 | Name | GitHub | Main responsibilities |
