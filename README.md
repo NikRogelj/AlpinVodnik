@@ -1,6 +1,6 @@
 # Aplikacija za alpiniste
 
-> Spletna aplikacija je namenjena ljubiteljem gora in pohodništva. Uporabnikom omogoča iskanje gorskih vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov ter ogled fotografij in zemljevidov. Njena glavna funkcija je pomoč pri načrtovanju pohodov, orientaciji v gorah in pridobivanju koristnih informacij za varno obiskovanje slovenskih gora.
+> Razvijamo specializirano spletno aplikacijo za alpiniste in gornike, ki omogoča iskanje gorskih vrhov, pregled tehničnih opisov alpinističnih smeri, podatkov o oceni težavnosti (npr. UIAA), dolžini in karakteristiki vzponov, pregled fotografij sten ter načrtovanje resnejših gorskih tur. Aplikacija je namenjena zahtevnim vzponom, zimskemu in letnemu alpinizmu ter se osredotoča na strukturirane podatke o stenah, smereh in varnostnih napotkih, zato ne vključuje klasičnih sprehajalnih poti ali GPS sledenja.
 
 
 ## Authors
