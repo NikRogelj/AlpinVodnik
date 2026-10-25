@@ -1,3 +1,6 @@
+# Data Model
+
+```mermaid
 erDiagram
     USER }|--|{ MOUNTAIN : "priljubljeno / obiskano"
     MOUNTAIN ||--|{ ROUTE : "ima_smeri"
