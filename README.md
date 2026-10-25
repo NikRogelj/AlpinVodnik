@@ -1,13 +1,13 @@
-# Project name
+# Aplikacija za alpiniste
 
-> One-sentence description of what your system does and for whom.
+> Spletna aplikacija je namenjena ljubiteljem gora in pohodništva. Uporabnikom omogoča iskanje gorskih vrhov, pregled opisov planinskih poti, podatkov o zahtevnosti in trajanju vzponov ter ogled fotografij in zemljevidov. Njena glavna funkcija je pomoč pri načrtovanju pohodov, orientaciji v gorah in pridobivanju koristnih informacij za varno obiskovanje slovenskih gora.
 
 ## Authors
 
 | Name | GitHub | Main responsibilities |
 |------|--------|-----------------------|
-| TODO-AUTHOR | @… | … |
-| TODO-AUTHOR | @… | … |
+| Nik Rogelj | @NikRogelj | Admin |
+| Erazem Kržišnik | @ErazemKrzisnik | Admin |
 
 <!-- Lab repository: one row. Project repository: both team members. -->
 
