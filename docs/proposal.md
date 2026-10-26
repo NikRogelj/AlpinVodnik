@@ -6,8 +6,8 @@ Ljubitelji gora in pohodniki v Sloveniji se prepogosto soočajo s težavo razpr�
 ## Users and roles
 | Role | Description | What they can do |
 |------|-------------|------------------|
-| Admin |  | |
-| | | |
+| gost | enkratni uporabnik apliakcije | lahko vidi seznam pristopov in njihove podrobne podatke |
+| uporabnik | registriran uporabnik aplikacije | lajko dodaja nove pristope an vrhove |
 
 ## User stories
 
