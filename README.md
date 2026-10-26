@@ -2,9 +2,6 @@
 
 > Razvijamo specializirano spletno aplikacijo za alpiniste in gornike, ki omogoča iskanje gorskih vrhov, pregled tehničnih opisov alpinističnih smeri, podatkov o oceni težavnosti (npr. UIAA), dolžini in karakteristiki vzponov, pregled fotografij sten ter načrtovanje resnejših gorskih tur. Aplikacija je namenjena zahtevnim vzponom, zimskemu in letnemu alpinizmu ter se osredotoča na strukturirane podatke o stenah, smereh in varnostnih napotkih, zato ne vključuje klasičnih sprehajalnih poti ali GPS sledenja.
 
-dasdas
-
-
 ## Authors
 
 | Name | GitHub | Main responsibilities |
