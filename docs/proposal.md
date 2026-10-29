@@ -70,17 +70,35 @@ Create a GitHub issue for each story (use the "User story" issue template) and l
 - **Then** se obrazec ne pošlje v bazo, prazna obvezna polja pa se obrobijo rdeče z opozorilom "To polje je obvezno."
 
 ## Mobile app use case
-<!-- What will users do with the mobile app, and why on a phone? -->
+Glavna vrednost mobilne aplikacije (React Native) je uporaba na terenu, neposredno pred, med ali takoj po gorski turi.
+
+**Konkreten primer uporabe:**
+Alpinist se vrne z vzpona (npr. s Štoržiča ali Kalške gore) in je še vedno na izhodišču, kjer je ravnokar dobil mobilni signal. Odpre aplikacijo in s tremi kliki hitro doda "Poročilo o razmerah". Z mobilnim telefonom neposredno zajame fotografijo morebitnega skalnega podora ali snežišča, aplikacije zabeleži čas, uporabnik pa samo na kratko vpiše "Veliko snega, potrebna zimska oprema". Tako je poročilo takoj na voljo ostalim uporabnikom v bazi, kar na spletni aplikaciji doma za računalnikom ne bi bilo mogoče izvesti s takšno ažurnostjo.
 
 ## AI features
-- **LLM feature:** <!-- e.g. natural-language search → structured filter -->
-- **Agent task:** <!-- one sentence, multi-step, uses your API, e.g. "Find … and book it after I confirm" -->
-
+- **LLM feature (Strukturiran izhod):** 
+Pametno iskanje v naravnem jeziku. Uporabnik v iskalnik napiše: *"Iščem plezalne poti z oceno 5 v Kamniško-Savinjskih Alpah, kjer trenutno ne rabim 12-zobih derez in cepina, do 1000 višinskih metrov."* LLM to nestrukturirano besedilo procesira in zanesljivo pretvori v strukturiran JSON objekt, ki ga razume zaledni sistem (FastAPI): 
+  `{"region": "KSA", "type": "plezalna", "difficulty": "5", "max_elevation_gain": 1000, "gear_excluded": ["dereze", "cepin"]}`. Ta JSON se nato uporabi kot filter za poizvedbo v PostgreSQL bazi.
+  
+- **Agent task (Večstopenjska naloga s potrditvijo):** 
+  AI Agent kot osebni asistent za načrtovanje ture.
+  1. **Zahteva uporabnika:** Uporabnik agentu napiše: *"Načrtuj mi turo na Mali Oltar za to soboto. Preveri, kakšna oprema je trenutno potrebna."*
+  2. **Akcija agenta (Klic API 1):** Agent samostojno naredi `GET` klic na interni API za vrh "Mali Oltar", preveri zadnja poročila o razmerah in seznam priporočene opreme.
+  3. **Generiranje predloga in točka potrditve:** Agent uporabniku odgovori: *"Zadnja poročila za Mali Oltar opozarjajo na poledenelost. Priporočena je standardna plezalna oprema. Ali želiš, da to turo skupaj s seznamom opreme shranim v tvoj plan za to soboto?"*
+  4. **Potrditev uporabnika:** Uporabnik odgovori: *"Da, shrani."*
+  5. **Akcija agenta (Klic API 2):** Agent v imenu uporabnika samodejno izvede `POST /api/planned-tours` zahtevo na FastAPI zaledje ter turo zapiše v bazo.
+     
 ## Plan
 | Milestone | Stories / features |
 |-----------|--------------------|
-| Midterm (week 7) | |
-| Final (week 12) | |
+| Midterm (week 7) | **Postavitev jedra aplikacije (Core MVP):**<br>- Postavitev podatkovne baze (PostgreSQL) in osnovnega API-ja (FastAPI).<br>- Izdelava spletnega vmesnika v Reactu.<br>- Avtentikacija in prijava uporabnikov (Issue #3).<br>- Iskanje, filtriranje in prikaz tehničnih podrobnosti poti (Issue #1, #2).<br>- Osnovni obrazec za dodajanje novih pristopov v bazo (Issue #5). | |
+| Final (week 12) | **Napredne funkcionalnosti in AI:**<br>- Implementacija mobilne aplikacije (React Native) s funkcijo branja GPS lokacije.<br>- Razvoj in integracija obrazca za oddajanje poročil o razmerah s terena (Issue #4).<br>- Razvoj LLM pametnega iskanja (strukturiran JSON izhod).<br>- Implementacija AI agenta za načrtovanje tur z zmožnostjo klicanja API orodij in točko potrditve.<br>- Zaključno testiranje in odpravljanje napak. |
 
 ## Risks
-<!-- What could go wrong, and what will you do about it? -->
+1. **Natančnost in "halucinacije" LLM modela (Varnostni vidik)**
+   * *Tveganje:* AI agent ali LLM model si lahko pri iskanju ali predlaganju ture izmisli podatke ali pa predlaga napačno obvezno opremo (npr. da za zasneženo pot ne priporoči derez in cepina), kar je v gorništvu izjemno nevarno.
+   * *Rešitev:* Uporaba striktnega strukturiranega izhoda (OpenAI Structured Outputs / Pydantic) in močnega sistemskega ukaza (System Prompt), ki modelu strogo prepoveduje ugibanje in ga omeji izključno na branje podatkov, ki jih vrne FastAPI zaledje.
+
+2. **Pomanjkanje začetnih podatkov (Cold start problem)**
+   * *Tveganje:* Ob vmesnem zagovoru (midterm) bo podatkovna baza morda prazna, kar bo onemogočilo smiselno demonstracijo iskanja, filtriranja po tehnični zahtevnosti in pregledovanja vrhov.
+   * *Rešitev:* Še pred začetkom razvoja uporabniškega vmesnika bom napisal skripto (seed script), s katero bom bazo ročno napolnil z vsaj 20-30 dobro dokumentiranimi in znanimi tehničnimi pristopi (npr. Špik, Hajnževo sedlo, Grintovec) z vsemi ustreznimi metapodatki.
