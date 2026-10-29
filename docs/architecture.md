@@ -3,26 +3,28 @@
 ## Components
 
 ```mermaid
-flowchart LR
+graph LR
     subgraph Clients
-        Web[Web app]
-        Mobile[Mobile app]
-        AgentUI[Agent chat / MCP client]
+        C1["Agent chat /<br/>MCP client"]
+        C2["Web app<br/>(React + Tailwind)"]
+        C3["Mobile app<br/>(React Native)"]
     end
-    subgraph Cloud
-        API[REST API]
-        Agent[Agent]
-        DB[(Managed database)]
-    end
-    LLM[LLM provider]
 
-    Web -->|HTTPS| API
-    Mobile -->|HTTPS + bearer token| API
-    AgentUI --> Agent
-    Agent -->|tools, user's token| API
-    Agent --> LLM
-    API --> DB
-    API --> LLM
+    subgraph Cloud
+        A1["Agent<br/>(LangChain)"]
+        API["REST API<br/>(FastAPI)"]
+        DB[("Managed database<br/>(PostgreSQL)")]
+        
+        A1 -- "tools, user's token" --> API
+        API --> DB
+    end
+
+    LLM["LLM provider<br/>(OpenAI)"]
+
+    C1 --> A1
+    C2 -- "HTTPS" --> API
+    C3 -- "HTTPS + bearer token" --> API
+    A1 --> LLM
 ```
 
 Update this diagram as the system evolves.
@@ -37,9 +39,9 @@ Update this diagram as the system evolves.
 <!-- Cloud services used, how CI/CD deploys, where secrets live, where logs are. -->
 
 ```mermaid
-flowchart LR
-    Dev[Push to main] --> CI[GitHub Actions: build + test]
-    CI --> Reg[Container registry]
-    Reg --> Run[Cloud runtime]
-    Run --> DB[(Managed DB)]
+graph LR
+    D1["Push to main<br/>(GitHub)"] --> D2["GitHub Actions:<br/>build + test"]
+    D2 --> D3["Container registry<br/>(Docker / GHCR)"]
+    D3 --> D4["Cloud runtime<br/>(Render)"]
+    D4 --> D5[("Managed database<br/>(Supabase)")]
 ```
