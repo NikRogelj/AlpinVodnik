@@ -9,7 +9,7 @@ Alpinisti, turni smučarji in ljubitelji zahtevnejših gorskih vzponov v Sloveni
 | gost | neregistrirani uporabnik aplikacije | lahko išče in pregleduje seznam težjih pristopov, bere podrobne opise poti ter preverja tehnično zahtevnost in razmere |
 | uporabnik | registriran uporabnik aplikacije | poleg pravic gosta lahko dodaja nove pristope, shranjuje poti med priljubljene (za kasnejše načrtovanje tur), beleži lastne opravljene vzpone ter objavlja aktualna poročila o trenutnih razmerah na poteh |
 
-## User stories
+## User stories 
 
 | # | Story | Priority | Milestone | Issue |
 |---|-------|----------|-----------|-------|
