@@ -11,9 +11,6 @@ Alpinisti, turni smučarji in ljubitelji zahtevnejših gorskih vzponov v Sloveni
 
 ## User stories
 
-Format: *As a <role>, I want <goal>, so that <benefit>.* Priority: **M**ust / **S**hould / **C**ould / **W**on't.
-Create a GitHub issue for each story (use the "User story" issue template) and link it here.
-
 | # | Story | Priority | Milestone | Issue |
 |---|-------|----------|-----------|-------|
 | 1 | Kot gost želim videti tehnične podrobnosti in obvezno opremo za specifično pot, zato da lahko varno ocenim, ali sem nanjo pripravljen. | M | midterm | #1 |
