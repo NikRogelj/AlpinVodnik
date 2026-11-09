@@ -3,17 +3,18 @@ from sqlalchemy import text
 
 from src.config import settings
 from src.database import engine
-from src.routers import mountains_router
+from src.routers import mountains_router, users_router
 
 app = FastAPI(title="Project Center API")
 
 app.include_router(mountains_router.router)
+app.include_router(users_router.router)
 
 # Začasni seed endpointi: samo v razvojnem okolju, misljeni za polnejene in praznenej zacasnih pdoatkov v bazi
 if settings.ENV == "dev":
-    from src.routers import dev
+    from src.routers import dev_router
 
-    app.include_router(dev.router)
+    app.include_router(dev_router.router)
 
 
 @app.get("/health", tags=["system"])

@@ -1,4 +1,3 @@
-# src/services/mountain_service.py
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from src.models import Mountain
