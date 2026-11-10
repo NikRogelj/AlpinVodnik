@@ -25,7 +25,7 @@ CREATE TABLE mountains (
 );
 
 -- 4. Definiramo tip sezone smeri
-CREATE TYPE route_season_type AS ENUM ('summer', 'winter', 'both');
+CREATE TYPE route_season_type AS ENUM ('summer_climbing', 'winter_climbing', 'ice_climbing', 'ski_mountainering');
 
 -- 5. Tabela smeri / pristopov
 CREATE TABLE routes (
@@ -34,11 +34,15 @@ CREATE TABLE routes (
     mountain_id VARCHAR(255) NOT NULL REFERENCES mountains(id) ON DELETE CASCADE,
     
     -- Sezonska opredelitev smeri
-    season_type route_season_type NOT NULL DEFAULT 'summer',
+    route_type route_season_type NOT NULL DEFAULT 'summer_climbing',
     
     -- Tehnične ocene glede na vrsto smeri
-    technical_difficulty VARCHAR(50), -- UIAA ocena (npr. 'IV', 'V') - obvezno za poletne in mešane
+    climbing_difficulty VARCHAR(50), -- Francoska ocena za letne, UIAA za mešane - obvezno za poletne in mešane
     winter_grade VARCHAR(50),         -- Zimska/ledna/drytooling ocena (npr. 'WI3', 'M4') - obvezno za zimske in mešane
+    ice_climbing_grade VARCHAR(50),
+    avarge_slope VARCHAR(50),
+    max_slope VARCHAR(50),
+    ski_grade VARCHAR(50),
     
     -- Ali smer zahteva zimsko opremo (cepine, dereze)
     requires_winter_gear BOOLEAN DEFAULT FALSE,
@@ -61,9 +65,10 @@ CREATE TABLE routes (
 
     -- Varnostna pravila (Check constraints), ki zagotavljajo pravilnost podatkov:
     CONSTRAINT chk_season_grades CHECK (
-        (season_type = 'summer' AND technical_difficulty IS NOT NULL) OR
-        (season_type = 'winter' AND winter_grade IS NOT NULL) OR
-        (season_type = 'both' AND technical_difficulty IS NOT NULL AND winter_grade IS NOT NULL)
+        (route_type = 'summer_climbing' AND climbing_difficulty IS NOT NULL) OR
+        (route_type = 'winter_climbing' AND winter_grade IS NOT NULL) OR
+        (route_type = 'ice_climbing' AND ice_climbing_grade IS NOT NULL) OR
+        (route_type = 'ski_mountainering' AND ski_grade IS NOT NULL AND avarge_slope IS NOT NULL AND max_slope IS NOT NULL)
     )
 );
 
@@ -91,8 +96,6 @@ CREATE TABLE condition_reports (
     route_id VARCHAR(255) NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
     user_id VARCHAR(255) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     report_text TEXT NOT NULL,                -- Vsebina poročila (sneg, led, skala)
-    has_ice BOOLEAN DEFAULT FALSE,
-    has_snow BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
