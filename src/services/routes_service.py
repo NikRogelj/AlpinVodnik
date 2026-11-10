@@ -17,6 +17,7 @@ from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from src.models import Mountain, Route, RouteEquipment, RouteType
+from src.schemas import RouteOut
 
 # --- Lestvice ocen (od lažjega proti težjemu) --------------------------------
 # Težavnosti so v bazi nizi, zato jih za primerjavo in sortiranje preslikamo
@@ -282,3 +283,10 @@ def get_route(db: Session, route_id: str) -> tuple[Route | None, list[RouteEquip
         .all()
     )
     return route, equipment
+
+def get_routes_by_mountain_id(db: Session, mountain_id: str) -> list[Route]:
+    if db.get(Mountain, mountain_id) is None:
+        return None
+    
+    stmt = select(Route).where(mountain_id == Route.mountain_id).order_by(Route.name,Route.id)
+    return list(db.scalars(stmt).all())

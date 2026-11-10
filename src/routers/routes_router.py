@@ -110,3 +110,11 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
         **RouteOut.model_validate(route).model_dump(),
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
     )
+
+
+@router.get("/mountain/{mountain_id}", response_model=list[RouteOut])
+def get_mountain_routes(mountain_id: str, db: Session = Depends(get_db)):
+    routes = routes_service.get_routes_by_mountain_id(db, mountain_id)
+    if routes is None:
+        raise HTTPException(status_code=404, detail="Gora ne obstaja")
+    return routes
