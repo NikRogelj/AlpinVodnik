@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from src.config import settings
@@ -6,6 +7,17 @@ from src.database import engine
 from src.routers import mountains_router, users_router
 
 app = FastAPI(title="Project Center API")
+
+# Frontend (Vite dev strežnik) teče na drugem portu, zato brskalnik klice šteje
+# za cross-origin in jih brez tega blokira. Dovoljeni izvori se berejo iz
+# CORS_ORIGINS (.env), da jih ni treba spreminjati v kodi.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(mountains_router.router)
 app.include_router(users_router.router)
