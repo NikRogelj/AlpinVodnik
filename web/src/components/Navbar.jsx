@@ -18,6 +18,9 @@ export default function Navbar() {
           Alpinisti
         </Link>
         <div className="flex items-center gap-4 text-sm">
+          <Link to="/routes" className="hover:underline">
+            Vse poti
+          </Link>
           {user ? (
             <>
               <span className="text-alpine-100">Pozdravljen, {user.username}</span>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { listMountains } from "../api/mountains.js";
 
@@ -35,15 +36,17 @@ export default function HomePage() {
 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {mountains.map((mountain) => (
-          <li
-            key={mountain.id}
-            className="rounded-lg border border-alpine-100 bg-white p-4 shadow-sm"
-          >
-            <h2 className="font-semibold text-alpine-800">{mountain.name}</h2>
-            <p className="text-sm text-alpine-500">{mountain.elevation_m} m</p>
-            {mountain.mountain_group && (
-              <p className="text-sm text-alpine-400">{mountain.mountain_group}</p>
-            )}
+          <li key={mountain.id}>
+            <Link
+              to={`/mountains/${mountain.id}`}
+              className="block rounded-lg border border-alpine-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <h2 className="font-semibold text-alpine-800">{mountain.name}</h2>
+              <p className="text-sm text-alpine-500">{mountain.elevation_m} m</p>
+              {mountain.mountain_group && (
+                <p className="text-sm text-alpine-400">{mountain.mountain_group}</p>
+              )}
+            </Link>
           </li>
         ))}
       </ul>
