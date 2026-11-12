@@ -46,7 +46,9 @@ class UserOut(BaseModel):
 class UserCreate(BaseModel):
     username: str
     email: str
-    password: str  # Surovo geslo, ki ga uporabnik pošlje ob registraciji, zato potrebujemo locen model podatkov od User razreda
+    # Surovo geslo, ki ga uporabnik pošlje ob registraciji, zato potrebujemo locen model podatkov od User razreda.
+    # max_length=72: bcrypt daljšega vnosa smiselno ne upošteva.
+    password: str = Field(min_length=8, max_length=72)
 
 
 class RouteEquipmentOut(BaseModel):

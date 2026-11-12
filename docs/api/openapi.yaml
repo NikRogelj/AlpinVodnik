@@ -1385,6 +1385,8 @@ components:
           title: Email
         password:
           type: string
+          maxLength: 72
+          minLength: 8
           title: Password
       type: object
       required:

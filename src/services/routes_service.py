@@ -370,51 +370,76 @@ def _require_slope_value(field_name: str, value: str) -> None:
         )
 
 
+# Polja ocene/naklona po vrsti smeri. Za izbran route_type so polja v
+# _REQUIRED_GRADE_FIELDS obvezna (in preverjena glede na lestvico); vsa
+# ostala polja iz _ALL_GRADE_FIELDS morajo ostati prazna, da se ocene
+# različnih vrst smeri med sabo ne mešajo (npr. climbing_difficulty poleg
+# ski_grade pri ski_mountainering smeri).
+_ALL_GRADE_FIELDS = (
+    "climbing_difficulty",
+    "winter_grade",
+    "ice_climbing_grade",
+    "ski_grade",
+    "avarge_slope",
+    "max_slope",
+)
+
+_REQUIRED_GRADE_FIELDS = {
+    RouteType.summer_climbing: ("climbing_difficulty",),
+    RouteType.winter_climbing: ("winter_grade",),
+    RouteType.ice_climbing: ("ice_climbing_grade",),
+    RouteType.ski_mountainering: ("ski_grade", "avarge_slope", "max_slope"),
+}
+
+_ROUTE_TYPE_LABELS = {
+    RouteType.summer_climbing: "poletno plezanje",
+    RouteType.winter_climbing: "zimsko/mešano plezanje",
+    RouteType.ice_climbing: "ledno plezanje",
+    RouteType.ski_mountainering: "turno smučanje",
+}
+
+
+def _validate_grade_field(field_name: str, value: str) -> None:
+    """Preveri format posamezne ocene/naklona glede na njeno lestvico."""
+    if field_name == "climbing_difficulty":
+        _require_grade_value(field_name, value, FRENCH_SCALE, True)
+    elif field_name == "winter_grade":
+        _require_grade_value(field_name, value, WINTER_SCALE, False)
+    elif field_name == "ice_climbing_grade":
+        _require_grade_value(field_name, value, ICE_SCALE, False)
+    elif field_name == "ski_grade":
+        _require_grade_value(field_name, value, SKI_SCALE, False)
+    else:  # avarge_slope, max_slope
+        _require_slope_value(field_name, value)
+
+
 def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
     """
-    Enaka zahteva kot chk_season_grades v SQL shemi: ocena je obvezna za
-    ustrezno vrsto smeri (route_type). Poleg tega preveri format VSAKE
-    podane ocene/naklona - ne samo tiste, obvezne za izbrani route_type -
-    da v bazo ne pride smeten podatek v polju druge vrste smeri.
+    Enaka zahteva kot chk_season_grades v SQL shemi: polja ocene/naklona,
+    obvezna za izbran route_type, morajo biti podana in veljavna. Polja
+    drugih vrst smeri morajo ostati prazna (ne smejo biti hkrati podana).
     """
-    t = data.route_type
-    if t == RouteType.summer_climbing and not data.climbing_difficulty:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
-        )
-    if t == RouteType.winter_climbing and not data.winter_grade:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
-        )
-    if t == RouteType.ice_climbing and not data.ice_climbing_grade:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
-        )
-    if t == RouteType.ski_mountainering and not (
-        data.ski_grade and data.avarge_slope and data.max_slope
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
-        )
+    required = _REQUIRED_GRADE_FIELDS[data.route_type]
+    label = _ROUTE_TYPE_LABELS[data.route_type]
 
-    # Format vsake podane ocene, ne glede na to, ali jo izbrani route_type
-    # zahteva - če je polje izpolnjeno, mora biti veljavno.
-    if data.climbing_difficulty:
-        _require_grade_value("climbing_difficulty", data.climbing_difficulty, FRENCH_SCALE, True)
-    if data.winter_grade:
-        _require_grade_value("winter_grade", data.winter_grade, WINTER_SCALE, False)
-    if data.ice_climbing_grade:
-        _require_grade_value("ice_climbing_grade", data.ice_climbing_grade, ICE_SCALE, False)
-    if data.ski_grade:
-        _require_grade_value("ski_grade", data.ski_grade, SKI_SCALE, False)
-    if data.avarge_slope:
-        _require_slope_value("avarge_slope", data.avarge_slope)
-    if data.max_slope:
-        _require_slope_value("max_slope", data.max_slope)
+    missing = [f for f in required if not getattr(data, f)]
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Za {label} so obvezni: {', '.join(missing)}.",
+        )
+    for field_name in required:
+        _validate_grade_field(field_name, getattr(data, field_name))
+
+    irrelevant = [f for f in _ALL_GRADE_FIELDS if f not in required and getattr(data, f)]
+    if irrelevant:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Za {label} ne smeš vnesti: {', '.join(irrelevant)} "
+                "(ocene drugih vrst smeri morajo ostati prazne)."
+            ),
+        )
 
 
 def _save_route_description(route_id: str, description: str) -> str:
