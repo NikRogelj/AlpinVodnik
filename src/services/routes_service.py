@@ -11,6 +11,7 @@ Filter, ki ga uporabnik ne poda, se ne uporabi.
 """
 
 import enum
+import re
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -339,31 +340,73 @@ def _require_route_owner(route: Route, user_id: str, is_admin: bool) -> None:
         )
 
 
+_SLOPE_PATTERN = re.compile(r"^\d{1,2}(\.\d+)?°?$")
+
+
+def _require_grade_value(field_name: str, value: str, scale: list[str], lower: bool) -> None:
+    """Preveri, da je ocena znana vrednost na lestvici (ne poljuben niz)."""
+    try:
+        _grade_index(value, scale, lower)
+    except InvalidFilter:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Neveljavna vrednost za {field_name}: '{value}'. Dovoljene: {', '.join(scale)}.",
+        )
+
+
+def _require_slope_value(field_name: str, value: str) -> None:
+    """Preveri, da je naklon smiseln niz (npr. '25°' ali '30') med 0° in 90°."""
+    match = _SLOPE_PATTERN.match(value.strip())
+    if not match:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Neveljavna vrednost za {field_name}: '{value}'. Pričakovano npr. '25°'.",
+        )
+    degrees = float(value.strip().rstrip("°"))
+    if not (0 <= degrees <= 90):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"{field_name} mora biti med 0° in 90° (dobljeno '{value}').",
+        )
+
+
 def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
-    """Enaka zahteva kot chk_season_grades v SQL shemi, a z razumljivo 422 napako."""
+    """
+    Enaka zahteva kot chk_season_grades v SQL shemi (ocena je obvezna za
+    ustrezno vrsto smeri), razširjena s preverbo, da je ocena dejansko
+    veljavna vrednost na znani lestvici, ne poljuben niz.
+    """
     t = data.route_type
-    if t == RouteType.summer_climbing and not data.climbing_difficulty:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
-        )
-    if t == RouteType.winter_climbing and not data.winter_grade:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
-        )
-    if t == RouteType.ice_climbing and not data.ice_climbing_grade:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
-        )
-    if t == RouteType.ski_mountainering and not (
-        data.ski_grade and data.avarge_slope and data.max_slope
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
-        )
+    if t == RouteType.summer_climbing:
+        if not data.climbing_difficulty:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
+            )
+        _require_grade_value("climbing_difficulty", data.climbing_difficulty, FRENCH_SCALE, True)
+    elif t == RouteType.winter_climbing:
+        if not data.winter_grade:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
+            )
+        _require_grade_value("winter_grade", data.winter_grade, WINTER_SCALE, False)
+    elif t == RouteType.ice_climbing:
+        if not data.ice_climbing_grade:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
+            )
+        _require_grade_value("ice_climbing_grade", data.ice_climbing_grade, ICE_SCALE, False)
+    elif t == RouteType.ski_mountainering:
+        if not (data.ski_grade and data.avarge_slope and data.max_slope):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
+            )
+        _require_grade_value("ski_grade", data.ski_grade, SKI_SCALE, False)
+        _require_slope_value("avarge_slope", data.avarge_slope)
+        _require_slope_value("max_slope", data.max_slope)
 
 
 def _save_route_description(route_id: str, description: str) -> str:
@@ -488,6 +531,20 @@ def add_route_images(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Priloži vsaj eno sliko.",
+        )
+
+    has_thumbnail = db.execute(
+        select(RouteImage.id).where(
+            RouteImage.route_id == route_id, RouteImage.order_number == 0
+        )
+    ).first()
+    if has_thumbnail is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "Najprej nastavi naslovno sliko smeri "
+                "(PUT /routes/{route_id}/images/thumbnail), šele nato lahko dodajaš galerijo."
+            ),
         )
 
     existing_max = db.execute(

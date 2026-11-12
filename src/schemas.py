@@ -2,7 +2,7 @@ import enum
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.models import RouteType
 
@@ -58,10 +58,12 @@ class RouteEquipmentOut(BaseModel):
 
 
 class RouteCreate(BaseModel):
-    name: str
-    mountain_id: str
+    name: str = Field(min_length=1)
+    mountain_id: str = Field(min_length=1)
     route_type: RouteType
 
+    # Vsebinska veljavnost (ali je ocena obvezna za ta route_type in ali je
+    # znana vrednost na lestvici) se preveri v routes_service._require_route_grades.
     climbing_difficulty: str | None = None
     winter_grade: str | None = None
     ice_climbing_grade: str | None = None
@@ -71,17 +73,17 @@ class RouteCreate(BaseModel):
 
     requires_winter_gear: bool = False
 
-    route_elevation_gain_m: int
-    estimated_time_min: int
-    description: str  # besedilo opisa smeri; backend ga shrani in sam sestavi route_description_url
+    route_elevation_gain_m: int = Field(ge=0)
+    estimated_time_min: int = Field(ge=0)
+    description: str = Field(min_length=1)  # backend shrani besedilo in sam sestavi route_description_url
 
     parking_approach: str | None = None
-    parking_latitude: float | None = None
-    parking_longitude: float | None = None
-    approach_elevation_gain_m: int | None = None
-    approach_estimated_time: int | None = None
-    approach_length_km: float | None = None
-    approach_description: str
+    parking_latitude: float | None = Field(default=None, ge=-90, le=90)
+    parking_longitude: float | None = Field(default=None, ge=-180, le=180)
+    approach_elevation_gain_m: int | None = Field(default=None, ge=0)
+    approach_estimated_time: int | None = Field(default=None, ge=0)
+    approach_length_km: float | None = Field(default=None, ge=0)
+    approach_description: str = Field(min_length=1)
 
 
 class RouteUpdate(RouteCreate):

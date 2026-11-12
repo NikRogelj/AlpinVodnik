@@ -1344,10 +1344,12 @@
                 "properties": {
                     "name": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Name"
                     },
                     "mountain_id": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Mountain Id"
                     },
                     "route_type": {
@@ -1426,14 +1428,17 @@
                     },
                     "route_elevation_gain_m": {
                         "type": "integer",
+                        "minimum": 0.0,
                         "title": "Route Elevation Gain M"
                     },
                     "estimated_time_min": {
                         "type": "integer",
+                        "minimum": 0.0,
                         "title": "Estimated Time Min"
                     },
                     "description": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Description"
                     },
                     "parking_approach": {
@@ -1450,7 +1455,9 @@
                     "parking_latitude": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "maximum": 90.0,
+                                "minimum": -90.0
                             },
                             {
                                 "type": "null"
@@ -1461,7 +1468,9 @@
                     "parking_longitude": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "maximum": 180.0,
+                                "minimum": -180.0
                             },
                             {
                                 "type": "null"
@@ -1472,7 +1481,8 @@
                     "approach_elevation_gain_m": {
                         "anyOf": [
                             {
-                                "type": "integer"
+                                "type": "integer",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -1483,7 +1493,8 @@
                     "approach_estimated_time": {
                         "anyOf": [
                             {
-                                "type": "integer"
+                                "type": "integer",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -1494,7 +1505,8 @@
                     "approach_length_km": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -1504,6 +1516,7 @@
                     },
                     "approach_description": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Approach Description"
                     }
                 },
@@ -2091,10 +2104,12 @@
                 "properties": {
                     "name": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Name"
                     },
                     "mountain_id": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Mountain Id"
                     },
                     "route_type": {
@@ -2173,14 +2188,17 @@
                     },
                     "route_elevation_gain_m": {
                         "type": "integer",
+                        "minimum": 0.0,
                         "title": "Route Elevation Gain M"
                     },
                     "estimated_time_min": {
                         "type": "integer",
+                        "minimum": 0.0,
                         "title": "Estimated Time Min"
                     },
                     "description": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Description"
                     },
                     "parking_approach": {
@@ -2197,7 +2215,9 @@
                     "parking_latitude": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "maximum": 90.0,
+                                "minimum": -90.0
                             },
                             {
                                 "type": "null"
@@ -2208,7 +2228,9 @@
                     "parking_longitude": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "maximum": 180.0,
+                                "minimum": -180.0
                             },
                             {
                                 "type": "null"
@@ -2219,7 +2241,8 @@
                     "approach_elevation_gain_m": {
                         "anyOf": [
                             {
-                                "type": "integer"
+                                "type": "integer",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -2230,7 +2253,8 @@
                     "approach_estimated_time": {
                         "anyOf": [
                             {
-                                "type": "integer"
+                                "type": "integer",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -2241,7 +2265,8 @@
                     "approach_length_km": {
                         "anyOf": [
                             {
-                                "type": "number"
+                                "type": "number",
+                                "minimum": 0.0
                             },
                             {
                                 "type": "null"
@@ -2251,6 +2276,7 @@
                     },
                     "approach_description": {
                         "type": "string",
+                        "minLength": 1,
                         "title": "Approach Description"
                     }
                 },
