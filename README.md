@@ -61,6 +61,14 @@ Describe which environment variables / user secrets are needed and how to set th
 # e.g. docker compose up
 ```
 
+### Dev seed data
+With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, routes, equipment, route images, route descriptions). The generated image files and description pages aren't committed — generate them once (or after cloning) with:
+```bash
+python -m scripts.generate_dev_route_images
+python -m scripts.generate_dev_route_descriptions
+python -m scripts.generate_dev_mountain_images
+```
+
 ### Tests
 ```bash
 # e.g. dotnet test / npm test / pytest

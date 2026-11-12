@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
-from src.models import Mountain, Route, RouteEquipment, RouteType
+from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
 from src.schemas import RouteOut
 
 # --- Lestvice ocen (od lažjega proti težjemu) --------------------------------
@@ -269,10 +269,24 @@ def list_routes(
     return routes, total
 
 
-def get_route(db: Session, route_id: str) -> tuple[Route | None, list[RouteEquipment]]:
+def get_thumbnails(db: Session, route_ids: list[str]) -> dict[str, str]:
+    """Vrne {route_id: image_url} za naslovno sliko (order_number = 0), kjer obstaja."""
+    if not route_ids:
+        return {}
+    rows = db.execute(
+        select(RouteImage.route_id, RouteImage.image_url).where(
+            RouteImage.route_id.in_(route_ids), RouteImage.order_number == 0
+        )
+    ).all()
+    return {route_id: image_url for route_id, image_url in rows}
+
+
+def get_route(
+    db: Session, route_id: str
+) -> tuple[Route | None, list[RouteEquipment], list[RouteImage]]:
     route = db.get(Route, route_id)
     if route is None:
-        return None, []
+        return None, [], []
     equipment = list(
         db.execute(
             select(RouteEquipment)
@@ -282,7 +296,16 @@ def get_route(db: Session, route_id: str) -> tuple[Route | None, list[RouteEquip
         .scalars()
         .all()
     )
-    return route, equipment
+    images = list(
+        db.execute(
+            select(RouteImage)
+            .where(RouteImage.route_id == route_id)
+            .order_by(RouteImage.order_number)
+        )
+        .scalars()
+        .all()
+    )
+    return route, equipment, images
 
 def get_routes_by_mountain_id(db: Session, mountain_id: str) -> list[Route]:
     if db.get(Mountain, mountain_id) is None:

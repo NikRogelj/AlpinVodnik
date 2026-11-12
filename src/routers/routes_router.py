@@ -3,7 +3,13 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models import RouteType
-from src.schemas import RouteDetailOut, RouteEquipmentOut, RouteOut, RoutePage
+from src.schemas import (
+    RouteDetailOut,
+    RouteEquipmentOut,
+    RouteImageOut,
+    RouteOut,
+    RoutePage,
+)
 from src.services import routes_service
 from src.services.routes_service import RouteFilters, SortBy, SortOrder
 
@@ -91,8 +97,15 @@ def get_routes(
     except routes_service.InvalidFilter as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+
     return RoutePage(
-        items=[RouteOut.model_validate(r) for r in routes],
+        items=[
+            RouteOut.model_validate(r).model_copy(
+                update={"thumbnail_url": thumbnails.get(r.id)}
+            )
+            for r in routes
+        ],
         total=total,
         limit=limit,
         offset=offset,
@@ -101,14 +114,20 @@ def get_routes(
 
 @router.get("/{route_id}", response_model=RouteDetailOut)
 def get_route(route_id: str, db: Session = Depends(get_db)):
-    """Podrobnosti ene smeri skupaj z opremo."""
-    route, equipment = routes_service.get_route(db, route_id)
+    """Podrobnosti ene smeri skupaj z opremo in slikami."""
+    route, equipment, images = routes_service.get_route(db, route_id)
     if route is None:
         raise HTTPException(status_code=404, detail="Smer ne obstaja")
 
+    data = RouteOut.model_validate(route).model_dump()
+    data["thumbnail_url"] = next(
+        (img.image_url for img in images if img.order_number == 0), None
+    )
+
     return RouteDetailOut(
-        **RouteOut.model_validate(route).model_dump(),
+        **data,
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
+        images=[RouteImageOut.model_validate(i) for i in images],
     )
 
 
@@ -117,4 +136,12 @@ def get_mountain_routes(mountain_id: str, db: Session = Depends(get_db)):
     routes = routes_service.get_routes_by_mountain_id(db, mountain_id)
     if routes is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
-    return routes
+
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+
+    return [
+        RouteOut.model_validate(r).model_copy(
+            update={"thumbnail_url": thumbnails.get(r.id)}
+        )
+        for r in routes
+    ]

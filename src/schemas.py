@@ -22,6 +22,7 @@ class MountainOut(BaseModel):
     name: str
     elevation_m: int
     mountain_group: str | None = None
+    image_url: str | None = None
     created_at: datetime | None = None
 
 class UserRole(str, enum.Enum):
@@ -56,6 +57,15 @@ class RouteEquipmentOut(BaseModel):
     is_mandatory: bool | None = None
 
 
+class RouteImageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    image_url: str
+    caption: str | None = None
+    order_number: int
+
+
 class RouteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -76,6 +86,7 @@ class RouteOut(BaseModel):
     route_elevation_gain_m: int
     estimated_time_min: int
     route_description_url: str
+    thumbnail_url: str | None = None  # naslovna slika (route_images, order_number = 0), če obstaja
 
     parking_approach: str | None = None
     parking_latitude: float | None = None
@@ -91,6 +102,7 @@ class RouteOut(BaseModel):
 
 class RouteDetailOut(RouteOut):
     equipment: list[RouteEquipmentOut] = []
+    images: list[RouteImageOut] = []
 
 
 class RoutePage(BaseModel):

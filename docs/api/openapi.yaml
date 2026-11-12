@@ -435,7 +435,7 @@ paths:
       tags:
       - routes
       summary: Get Route
-      description: Podrobnosti ene smeri skupaj z opremo.
+      description: Podrobnosti ene smeri skupaj z opremo in slikami.
       operationId: get_route_routes__route_id__get
       parameters:
       - name: route_id
@@ -491,9 +491,10 @@ paths:
       tags:
       - dev (začasno)
       summary: Seed All
-      description: 'Vstavi testne podatke v users, mountains, routes in route_equipment.
+      description: 'Vstavi testne podatke v users, mountains, routes, route_equipment
+        in
 
-        Idempotentno (upsert po id).'
+        route_images. Idempotentno (upsert po id).'
       operationId: seed_all_dev_seed_all_post
       responses:
         '200':
@@ -590,6 +591,11 @@ components:
           - type: string
           - type: 'null'
           title: Mountain Group
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
         created_at:
           anyOf:
           - type: string
@@ -659,6 +665,11 @@ components:
         route_description_url:
           type: string
           title: Route Description Url
+        thumbnail_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Thumbnail Url
         parking_approach:
           anyOf:
           - type: string
@@ -709,6 +720,12 @@ components:
           type: array
           title: Equipment
           default: []
+        images:
+          items:
+            $ref: '#/components/schemas/RouteImageOut'
+          type: array
+          title: Images
+          default: []
       type: object
       required:
       - id
@@ -738,6 +755,28 @@ components:
       - id
       - equipment_name
       title: RouteEquipmentOut
+    RouteImageOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        image_url:
+          type: string
+          title: Image Url
+        caption:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Caption
+        order_number:
+          type: integer
+          title: Order Number
+      type: object
+      required:
+      - id
+      - image_url
+      - order_number
+      title: RouteImageOut
     RouteOut:
       properties:
         id:
@@ -795,6 +834,11 @@ components:
         route_description_url:
           type: string
           title: Route Description Url
+        thumbnail_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Thumbnail Url
         parking_approach:
           anyOf:
           - type: string
