@@ -372,40 +372,48 @@ def _require_slope_value(field_name: str, value: str) -> None:
 
 def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
     """
-    Enaka zahteva kot chk_season_grades v SQL shemi (ocena je obvezna za
-    ustrezno vrsto smeri), razširjena s preverbo, da je ocena dejansko
-    veljavna vrednost na znani lestvici, ne poljuben niz.
+    Enaka zahteva kot chk_season_grades v SQL shemi: ocena je obvezna za
+    ustrezno vrsto smeri (route_type). Poleg tega preveri format VSAKE
+    podane ocene/naklona - ne samo tiste, obvezne za izbrani route_type -
+    da v bazo ne pride smeten podatek v polju druge vrste smeri.
     """
     t = data.route_type
-    if t == RouteType.summer_climbing:
-        if not data.climbing_difficulty:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
-            )
+    if t == RouteType.summer_climbing and not data.climbing_difficulty:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
+        )
+    if t == RouteType.winter_climbing and not data.winter_grade:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
+        )
+    if t == RouteType.ice_climbing and not data.ice_climbing_grade:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
+        )
+    if t == RouteType.ski_mountainering and not (
+        data.ski_grade and data.avarge_slope and data.max_slope
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
+        )
+
+    # Format vsake podane ocene, ne glede na to, ali jo izbrani route_type
+    # zahteva - če je polje izpolnjeno, mora biti veljavno.
+    if data.climbing_difficulty:
         _require_grade_value("climbing_difficulty", data.climbing_difficulty, FRENCH_SCALE, True)
-    elif t == RouteType.winter_climbing:
-        if not data.winter_grade:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
-            )
+    if data.winter_grade:
         _require_grade_value("winter_grade", data.winter_grade, WINTER_SCALE, False)
-    elif t == RouteType.ice_climbing:
-        if not data.ice_climbing_grade:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
-            )
+    if data.ice_climbing_grade:
         _require_grade_value("ice_climbing_grade", data.ice_climbing_grade, ICE_SCALE, False)
-    elif t == RouteType.ski_mountainering:
-        if not (data.ski_grade and data.avarge_slope and data.max_slope):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
-            )
+    if data.ski_grade:
         _require_grade_value("ski_grade", data.ski_grade, SKI_SCALE, False)
+    if data.avarge_slope:
         _require_slope_value("avarge_slope", data.avarge_slope)
+    if data.max_slope:
         _require_slope_value("max_slope", data.max_slope)
 
 
