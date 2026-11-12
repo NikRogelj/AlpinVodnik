@@ -2,7 +2,7 @@ DROP DATABASE IF EXISTS projekt_center_db;
 CREATE DATABASE projekt_center_db;
 
 -- 1. Uporabniške vloge
-CREATE TYPE user_role AS ENUM ('gost', 'uporabnik');
+CREATE TYPE user_role AS ENUM ('uporabnik', 'admin', 'moderator');
 
 -- 2. Tabela uporabnikov
 CREATE TABLE users (

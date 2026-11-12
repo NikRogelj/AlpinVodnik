@@ -11,13 +11,24 @@ Filter, ki ga uporabnik ne poda, se ne uporabi.
 """
 
 import enum
+import re
+import uuid
 from dataclasses import dataclass
+from pathlib import Path
 
+from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
+from src.config import settings
 from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
-from src.schemas import RouteOut
+from src.schemas import RouteCreate, RouteOut, RouteUpdate
+
+# Lokalne statične datoteke (opisi smeri, slike). Pot do njih sestavimo iz
+# MEDIA_BASE_URL, strežemo jih preko /static (glej src/main.py).
+STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
+ROUTE_DESCRIPTIONS_DIR = STATIC_DIR / "routes"
+ROUTE_IMAGES_DIR = STATIC_DIR / "images" / "routes"
 
 # --- Lestvice ocen (od lažjega proti težjemu) --------------------------------
 # Težavnosti so v bazi nizi, zato jih za primerjavo in sortiranje preslikamo
@@ -310,6 +321,326 @@ def get_route(
 def get_routes_by_mountain_id(db: Session, mountain_id: str) -> list[Route]:
     if db.get(Mountain, mountain_id) is None:
         return None
-    
+
     stmt = select(Route).where(mountain_id == Route.mountain_id).order_by(Route.name,Route.id)
     return list(db.scalars(stmt).all())
+
+
+# --- Ustvarjanje, urejanje in brisanje smeri ---------------------------------
+# Avtorizacija (kdo lahko kliče te funkcije) se preveri v routerju (vloga),
+# lastništvo (created_by) pa tukaj, saj je to poslovno pravilo.
+
+
+def _require_route_owner(route: Route, user_id: str, is_admin: bool) -> None:
+    """Dovoljeno avtorju smeri (created_by) ali uporabniku z vlogo admin."""
+    if not is_admin and route.created_by != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Urejaš lahko samo smeri, ki si jih ustvaril sam.",
+        )
+
+
+_SLOPE_PATTERN = re.compile(r"^\d{1,2}(\.\d+)?°?$")
+
+
+def _require_grade_value(field_name: str, value: str, scale: list[str], lower: bool) -> None:
+    """Preveri, da je ocena znana vrednost na lestvici (ne poljuben niz)."""
+    try:
+        _grade_index(value, scale, lower)
+    except InvalidFilter:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Neveljavna vrednost za {field_name}: '{value}'. Dovoljene: {', '.join(scale)}.",
+        )
+
+
+def _require_slope_value(field_name: str, value: str) -> None:
+    """Preveri, da je naklon smiseln niz (npr. '25°' ali '30') med 0° in 90°."""
+    match = _SLOPE_PATTERN.match(value.strip())
+    if not match:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Neveljavna vrednost za {field_name}: '{value}'. Pričakovano npr. '25°'.",
+        )
+    degrees = float(value.strip().rstrip("°"))
+    if not (0 <= degrees <= 90):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"{field_name} mora biti med 0° in 90° (dobljeno '{value}').",
+        )
+
+
+# Polja ocene/naklona po vrsti smeri. Za izbran route_type so polja v
+# _REQUIRED_GRADE_FIELDS obvezna (in preverjena glede na lestvico); vsa
+# ostala polja iz _ALL_GRADE_FIELDS morajo ostati prazna, da se ocene
+# različnih vrst smeri med sabo ne mešajo (npr. climbing_difficulty poleg
+# ski_grade pri ski_mountainering smeri).
+_ALL_GRADE_FIELDS = (
+    "climbing_difficulty",
+    "winter_grade",
+    "ice_climbing_grade",
+    "ski_grade",
+    "avarge_slope",
+    "max_slope",
+)
+
+_REQUIRED_GRADE_FIELDS = {
+    RouteType.summer_climbing: ("climbing_difficulty",),
+    RouteType.winter_climbing: ("winter_grade",),
+    RouteType.ice_climbing: ("ice_climbing_grade",),
+    RouteType.ski_mountainering: ("ski_grade", "avarge_slope", "max_slope"),
+}
+
+_ROUTE_TYPE_LABELS = {
+    RouteType.summer_climbing: "poletno plezanje",
+    RouteType.winter_climbing: "zimsko/mešano plezanje",
+    RouteType.ice_climbing: "ledno plezanje",
+    RouteType.ski_mountainering: "turno smučanje",
+}
+
+
+def _validate_grade_field(field_name: str, value: str) -> None:
+    """Preveri format posamezne ocene/naklona glede na njeno lestvico."""
+    if field_name == "climbing_difficulty":
+        _require_grade_value(field_name, value, FRENCH_SCALE, True)
+    elif field_name == "winter_grade":
+        _require_grade_value(field_name, value, WINTER_SCALE, False)
+    elif field_name == "ice_climbing_grade":
+        _require_grade_value(field_name, value, ICE_SCALE, False)
+    elif field_name == "ski_grade":
+        _require_grade_value(field_name, value, SKI_SCALE, False)
+    else:  # avarge_slope, max_slope
+        _require_slope_value(field_name, value)
+
+
+def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
+    """
+    Enaka zahteva kot chk_season_grades v SQL shemi: polja ocene/naklona,
+    obvezna za izbran route_type, morajo biti podana in veljavna. Polja
+    drugih vrst smeri morajo ostati prazna (ne smejo biti hkrati podana).
+    """
+    required = _REQUIRED_GRADE_FIELDS[data.route_type]
+    label = _ROUTE_TYPE_LABELS[data.route_type]
+
+    missing = [f for f in required if not getattr(data, f)]
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Za {label} so obvezni: {', '.join(missing)}.",
+        )
+    for field_name in required:
+        _validate_grade_field(field_name, getattr(data, field_name))
+
+    irrelevant = [f for f in _ALL_GRADE_FIELDS if f not in required and getattr(data, f)]
+    if irrelevant:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Za {label} ne smeš vnesti: {', '.join(irrelevant)} "
+                "(ocene drugih vrst smeri morajo ostati prazne)."
+            ),
+        )
+
+
+def _save_route_description(route_id: str, description: str) -> str:
+    """Zapiše besedilo opisa na disk in vrne javno dosegljiv URL do njega."""
+    ROUTE_DESCRIPTIONS_DIR.mkdir(parents=True, exist_ok=True)
+    (ROUTE_DESCRIPTIONS_DIR / f"{route_id}.txt").write_text(description, encoding="utf-8")
+    return f"{settings.MEDIA_BASE_URL}/routes/{route_id}.txt"
+
+
+def create_route(db: Session, data: RouteCreate, created_by: str) -> Route:
+    """
+    Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik.
+    Besedilo opisa (data.description) se shrani kot datoteka, route_description_url
+    pa sestavi backend (uporabnik ne vnaša URL-ja sam).
+    """
+    _require_route_grades(data)
+    if db.get(Mountain, data.mountain_id) is None:
+        raise HTTPException(status_code=404, detail="Gora ne obstaja")
+
+    route_id = str(uuid.uuid4())
+    fields = data.model_dump(exclude={"description"})
+    route_description_url = _save_route_description(route_id, data.description)
+
+    route = Route(
+        id=route_id,
+        created_by=created_by,
+        route_description_url=route_description_url,
+        **fields,
+    )
+    db.add(route)
+    db.commit()
+    db.refresh(route)
+    return route
+
+
+def update_route(
+    db: Session, route_id: str, data: RouteUpdate, user_id: str, is_admin: bool
+) -> Route:
+    """
+    Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
+    vlogo admin (ureja katerokoli smer). Besedilo opisa se prepiše v isto
+    datoteko (route_description_url ostane enak, saj je route_id nespremenjen).
+    """
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    _require_route_owner(route, user_id, is_admin)
+
+    _require_route_grades(data)
+    if db.get(Mountain, data.mountain_id) is None:
+        raise HTTPException(status_code=404, detail="Gora ne obstaja")
+
+    fields = data.model_dump(exclude={"description"})
+    route.route_description_url = _save_route_description(route_id, data.description)
+
+    for key, value in fields.items():
+        setattr(route, key, value)
+    db.commit()
+    db.refresh(route)
+    return route
+
+
+def delete_route(db: Session, route_id: str) -> None:
+    """Izbriše smer. Dovoljeno samo adminom (vloga se preveri v routerju)."""
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    db.delete(route)
+    db.commit()
+
+
+# --- Nalaganje slik smeri -----------------------------------------------------
+# Slike se shranijo na disk (static/images/routes/) in pot do njih (MEDIA_BASE_URL)
+# v route_images. order_number = 0 je rezerviran za naslovno sliko (thumbnail).
+
+ALLOWED_IMAGE_CONTENT_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _save_image_file(route_id: str, order_number: int, file: UploadFile) -> str:
+    ext = ALLOWED_IMAGE_CONTENT_TYPES.get(file.content_type)
+    if ext is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Nepodprt tip slike '{file.content_type}'. Dovoljeno: JPEG, PNG, WEBP.",
+        )
+    contents = file.file.read()
+    if len(contents) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Slika je prevelika (največ 10 MB).",
+        )
+
+    ROUTE_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{route_id}-{order_number}{ext}"
+    (ROUTE_IMAGES_DIR / filename).write_bytes(contents)
+    return f"{settings.MEDIA_BASE_URL}/images/routes/{filename}"
+
+
+def add_route_images(
+    db: Session,
+    route_id: str,
+    files: list[UploadFile],
+    caption: str | None,
+    user_id: str,
+    is_admin: bool,
+) -> list[RouteImage]:
+    """
+    Doda eno ali več slik v galerijo smeri. order_number se dodeli avtomatsko
+    (začne pri 1, da ostane 0 rezerviran za naslovno sliko - glej set_route_thumbnail).
+    """
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    _require_route_owner(route, user_id, is_admin)
+
+    if not files:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Priloži vsaj eno sliko.",
+        )
+
+    has_thumbnail = db.execute(
+        select(RouteImage.id).where(
+            RouteImage.route_id == route_id, RouteImage.order_number == 0
+        )
+    ).first()
+    if has_thumbnail is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "Najprej nastavi naslovno sliko smeri "
+                "(PUT /routes/{route_id}/images/thumbnail), šele nato lahko dodajaš galerijo."
+            ),
+        )
+
+    existing_max = db.execute(
+        select(func.max(RouteImage.order_number)).where(RouteImage.route_id == route_id)
+    ).scalar_one_or_none()
+    next_order = (existing_max + 1) if existing_max is not None else 1
+
+    created: list[RouteImage] = []
+    for i, file in enumerate(files):
+        order_number = next_order + i
+        image_url = _save_image_file(route_id, order_number, file)
+        image = RouteImage(
+            id=str(uuid.uuid4()),
+            route_id=route_id,
+            image_url=image_url,
+            caption=caption,
+            order_number=order_number,
+        )
+        db.add(image)
+        created.append(image)
+
+    db.commit()
+    for image in created:
+        db.refresh(image)
+    return created
+
+
+def set_route_thumbnail(
+    db: Session,
+    route_id: str,
+    file: UploadFile,
+    caption: str | None,
+    user_id: str,
+    is_admin: bool,
+) -> RouteImage:
+    """Nastavi ali zamenja naslovno sliko smeri (route_images, order_number = 0)."""
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    _require_route_owner(route, user_id, is_admin)
+
+    image_url = _save_image_file(route_id, 0, file)
+
+    existing = db.execute(
+        select(RouteImage).where(
+            RouteImage.route_id == route_id, RouteImage.order_number == 0
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        existing.image_url = image_url
+        existing.caption = caption
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    image = RouteImage(
+        id=str(uuid.uuid4()),
+        route_id=route_id,
+        image_url=image_url,
+        caption=caption,
+        order_number=0,
+    )
+    db.add(image)
+    db.commit()
+    db.refresh(image)
+    return image

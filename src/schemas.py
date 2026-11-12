@@ -2,7 +2,7 @@ import enum
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.models import RouteType
 
@@ -46,7 +46,9 @@ class UserOut(BaseModel):
 class UserCreate(BaseModel):
     username: str
     email: str
-    password: str  # Surovo geslo, ki ga uporabnik pošlje ob registraciji, zato potrebujemo locen model podatkov od User razreda
+    # Surovo geslo, ki ga uporabnik pošlje ob registraciji, zato potrebujemo locen model podatkov od User razreda.
+    # max_length=72: bcrypt daljšega vnosa smiselno ne upošteva.
+    password: str = Field(min_length=8, max_length=72)
 
 
 class RouteEquipmentOut(BaseModel):
@@ -55,6 +57,39 @@ class RouteEquipmentOut(BaseModel):
     id: str
     equipment_name: str
     is_mandatory: bool | None = None
+
+
+class RouteCreate(BaseModel):
+    name: str = Field(min_length=1)
+    mountain_id: str = Field(min_length=1)
+    route_type: RouteType
+
+    # Vsebinska veljavnost (ali je ocena obvezna za ta route_type in ali je
+    # znana vrednost na lestvici) se preveri v routes_service._require_route_grades.
+    climbing_difficulty: str | None = None
+    winter_grade: str | None = None
+    ice_climbing_grade: str | None = None
+    avarge_slope: str | None = None
+    max_slope: str | None = None
+    ski_grade: str | None = None
+
+    requires_winter_gear: bool = False
+
+    route_elevation_gain_m: int = Field(ge=0)
+    estimated_time_min: int = Field(ge=0)
+    description: str = Field(min_length=1)  # backend shrani besedilo in sam sestavi route_description_url
+
+    parking_approach: str | None = None
+    parking_latitude: float | None = Field(default=None, ge=-90, le=90)
+    parking_longitude: float | None = Field(default=None, ge=-180, le=180)
+    approach_elevation_gain_m: int | None = Field(default=None, ge=0)
+    approach_estimated_time: int | None = Field(default=None, ge=0)
+    approach_length_km: float | None = Field(default=None, ge=0)
+    approach_description: str = Field(min_length=1)
+
+
+class RouteUpdate(RouteCreate):
+    pass
 
 
 class RouteImageOut(BaseModel):
