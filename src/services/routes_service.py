@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from src.config import settings
 from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
-from src.schemas import RouteCreate, RouteOut, RouteUpdate
+from src.schemas import RouteCreate, RouteEquipmentCreate, RouteOut, RouteUpdate
 
 # Lokalne statične datoteke (opisi smeri, slike). Pot do njih sestavimo iz
 # MEDIA_BASE_URL, strežemo jih preko /static (glej src/main.py).
@@ -449,18 +449,45 @@ def _save_route_description(route_id: str, description: str) -> str:
     return f"{settings.MEDIA_BASE_URL}/routes/{route_id}.txt"
 
 
-def create_route(db: Session, data: RouteCreate, created_by: str) -> Route:
+def _replace_route_equipment(
+    db: Session, route_id: str, items: list[RouteEquipmentCreate]
+) -> list[RouteEquipment]:
+    """
+    Nadomesti opremo smeri s podanim seznamom (full-replace, enako kot pri
+    ostalih poljih na PUT). Prazen seznam je veljaven - oprema ni obvezna.
+    """
+    for old in db.query(RouteEquipment).filter(RouteEquipment.route_id == route_id):
+        db.delete(old)
+    db.flush()
+
+    created: list[RouteEquipment] = []
+    for item in items:
+        equipment = RouteEquipment(
+            id=str(uuid.uuid4()),
+            route_id=route_id,
+            equipment_name=item.equipment_name,
+            is_mandatory=item.is_mandatory,
+        )
+        db.add(equipment)
+        created.append(equipment)
+    return created
+
+
+def create_route(
+    db: Session, data: RouteCreate, created_by: str
+) -> tuple[Route, list[RouteEquipment]]:
     """
     Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik.
     Besedilo opisa (data.description) se shrani kot datoteka, route_description_url
-    pa sestavi backend (uporabnik ne vnaša URL-ja sam).
+    pa sestavi backend (uporabnik ne vnaša URL-ja sam). Oprema (data.equipment)
+    je neobvezna.
     """
     _require_route_grades(data)
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
     route_id = str(uuid.uuid4())
-    fields = data.model_dump(exclude={"description"})
+    fields = data.model_dump(exclude={"description", "equipment"})
     route_description_url = _save_route_description(route_id, data.description)
 
     route = Route(
@@ -470,18 +497,26 @@ def create_route(db: Session, data: RouteCreate, created_by: str) -> Route:
         **fields,
     )
     db.add(route)
+    db.flush()  # smer mora obstajati pred FK v route_equipment
+
+    equipment = _replace_route_equipment(db, route_id, data.equipment)
+
     db.commit()
     db.refresh(route)
-    return route
+    for item in equipment:
+        db.refresh(item)
+    return route, equipment
 
 
 def update_route(
     db: Session, route_id: str, data: RouteUpdate, user_id: str, is_admin: bool
-) -> Route:
+) -> tuple[Route, list[RouteEquipment], list[RouteImage]]:
     """
     Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
     vlogo admin (ureja katerokoli smer). Besedilo opisa se prepiše v isto
     datoteko (route_description_url ostane enak, saj je route_id nespremenjen).
+    Oprema (data.equipment) se v celoti zamenja s podanim seznamom; slike
+    (route_images) te operacije ne spremeni, le vrne trenutno stanje.
     """
     route = db.get(Route, route_id)
     if route is None:
@@ -492,14 +527,29 @@ def update_route(
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
-    fields = data.model_dump(exclude={"description"})
+    fields = data.model_dump(exclude={"description", "equipment"})
     route.route_description_url = _save_route_description(route_id, data.description)
 
     for key, value in fields.items():
         setattr(route, key, value)
+
+    equipment = _replace_route_equipment(db, route_id, data.equipment)
+
     db.commit()
     db.refresh(route)
-    return route
+    for item in equipment:
+        db.refresh(item)
+
+    images = list(
+        db.execute(
+            select(RouteImage)
+            .where(RouteImage.route_id == route_id)
+            .order_by(RouteImage.order_number)
+        )
+        .scalars()
+        .all()
+    )
+    return route, equipment, images
 
 
 def delete_route(db: Session, route_id: str) -> None:

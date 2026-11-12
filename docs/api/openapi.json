@@ -750,7 +750,7 @@
                     "routes"
                 ],
                 "summary": "Create Route",
-                "description": "Doda novo smer. Avtor postane prijavljeni uporabnik.",
+                "description": "Doda novo smer (z neobvezno opremo). Avtor postane prijavljeni uporabnik.",
                 "operationId": "create_route_routes_post",
                 "security": [
                     {
@@ -773,7 +773,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RouteOut"
+                                    "$ref": "#/components/schemas/RouteDetailOut"
                                 }
                             }
                         }
@@ -838,7 +838,7 @@
                     "routes"
                 ],
                 "summary": "Update Route",
-                "description": "Posodobi smer. Dovoljeno avtorju smeri (created_by) ali uporabniku z\nvlogo admin, ki lahko ureja katerokoli smer.",
+                "description": "Posodobi smer (oprema se v celoti zamenja s podanim seznamom). Dovoljeno\navtorju smeri (created_by) ali uporabniku z vlogo admin, ki lahko ureja\nkaterokoli smer.",
                 "operationId": "update_route_routes__route_id__put",
                 "security": [
                     {
@@ -872,7 +872,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RouteOut"
+                                    "$ref": "#/components/schemas/RouteDetailOut"
                                 }
                             }
                         }
@@ -1518,6 +1518,14 @@
                         "type": "string",
                         "minLength": 1,
                         "title": "Approach Description"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteEquipmentCreate"
+                        },
+                        "type": "array",
+                        "maxItems": 50,
+                        "title": "Equipment"
                     }
                 },
                 "type": "object",
@@ -1771,6 +1779,26 @@
                     "approach_description"
                 ],
                 "title": "RouteDetailOut"
+            },
+            "RouteEquipmentCreate": {
+                "properties": {
+                    "equipment_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "title": "Equipment Name"
+                    },
+                    "is_mandatory": {
+                        "type": "boolean",
+                        "title": "Is Mandatory",
+                        "default": true
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "equipment_name"
+                ],
+                "title": "RouteEquipmentCreate"
             },
             "RouteEquipmentOut": {
                 "properties": {
@@ -2278,6 +2306,14 @@
                         "type": "string",
                         "minLength": 1,
                         "title": "Approach Description"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteEquipmentCreate"
+                        },
+                        "type": "array",
+                        "maxItems": 50,
+                        "title": "Equipment"
                     }
                 },
                 "type": "object",

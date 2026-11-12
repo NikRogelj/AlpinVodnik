@@ -115,15 +115,21 @@ def get_routes(
     )
 
 
-@router.post("", response_model=RouteOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=RouteDetailOut, status_code=status.HTTP_201_CREATED)
 def create_route(
     route_data: RouteCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Doda novo smer. Avtor postane prijavljeni uporabnik."""
-    route = routes_service.create_route(db, route_data, created_by=current_user.id)
-    return RouteOut.model_validate(route)
+    """Doda novo smer (z neobvezno opremo). Avtor postane prijavljeni uporabnik."""
+    route, equipment = routes_service.create_route(
+        db, route_data, created_by=current_user.id
+    )
+    return RouteDetailOut(
+        **RouteOut.model_validate(route).model_dump(),
+        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
+        images=[],
+    )
 
 
 @router.get("/{route_id}", response_model=RouteDetailOut)
@@ -145,7 +151,7 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
     )
 
 
-@router.put("/{route_id}", response_model=RouteOut)
+@router.put("/{route_id}", response_model=RouteDetailOut)
 def update_route(
     route_id: str,
     route_data: RouteUpdate,
@@ -153,17 +159,26 @@ def update_route(
     db: Session = Depends(get_db),
 ):
     """
-    Posodobi smer. Dovoljeno avtorju smeri (created_by) ali uporabniku z
-    vlogo admin, ki lahko ureja katerokoli smer.
+    Posodobi smer (oprema se v celoti zamenja s podanim seznamom). Dovoljeno
+    avtorju smeri (created_by) ali uporabniku z vlogo admin, ki lahko ureja
+    katerokoli smer.
     """
-    route = routes_service.update_route(
+    route, equipment, images = routes_service.update_route(
         db,
         route_id,
         route_data,
         user_id=current_user.id,
         is_admin=current_user.role == "admin",
     )
-    return RouteOut.model_validate(route)
+    data = RouteOut.model_validate(route).model_dump()
+    data["thumbnail_url"] = next(
+        (img.image_url for img in images if img.order_number == 0), None
+    )
+    return RouteDetailOut(
+        **data,
+        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
+        images=[RouteImageOut.model_validate(i) for i in images],
+    )
 
 
 @router.delete("/{route_id}", status_code=status.HTTP_204_NO_CONTENT)

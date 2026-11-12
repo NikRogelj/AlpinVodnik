@@ -59,6 +59,11 @@ class RouteEquipmentOut(BaseModel):
     is_mandatory: bool | None = None
 
 
+class RouteEquipmentCreate(BaseModel):
+    equipment_name: str = Field(min_length=1, max_length=100)
+    is_mandatory: bool = True
+
+
 class RouteCreate(BaseModel):
     name: str = Field(min_length=1)
     mountain_id: str = Field(min_length=1)
@@ -86,6 +91,9 @@ class RouteCreate(BaseModel):
     approach_estimated_time: int | None = Field(default=None, ge=0)
     approach_length_km: float | None = Field(default=None, ge=0)
     approach_description: str = Field(min_length=1)
+
+    # Neobvezen seznam opreme; na PUT se v celoti zamenja (enako kot ostala polja).
+    equipment: list[RouteEquipmentCreate] = Field(default_factory=list, max_length=50)
 
 
 class RouteUpdate(RouteCreate):
