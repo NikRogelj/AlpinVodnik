@@ -66,13 +66,24 @@ export default function RoutesPage() {
     setOffset(0);
   }
 
-  const from = page.total === 0 ? 0 : offset + 1;
-  const to = Math.min(offset + PAGE_SIZE, page.total);
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-alpine-900">Vse poti</h1>
-      <p className="mt-1 text-alpine-600">Filtriraj po vrsti smeri, zahtevnosti in dostopu.</p>
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-green-700">
+            Razišči poti
+          </span>
+          <span className="text-xs font-medium uppercase tracking-wide text-alpine-400">
+            Alpinistične smeri
+          </span>
+        </div>
+        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-alpine-900 sm:text-4xl">
+          Vse poti
+        </h1>
+        <p className="mt-1 text-alpine-500">
+          Filtriraj po vrsti smeri, zahtevnosti in dostopu.
+        </p>
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <RouteFilters
@@ -93,9 +104,12 @@ export default function RoutesPage() {
 
           {!isLoading && !error && (
             <>
-              <p className="text-sm text-alpine-500">
-                Prikazanih {from}–{to} od {page.total}
-              </p>
+              <div className="flex items-center justify-between rounded-lg border border-alpine-100 bg-white px-4 py-3 shadow-sm">
+                <span className="font-medium text-alpine-800">Rezultati iskanja</span>
+                <span className="rounded-full border border-green-200 bg-green-50 px-3 py-1 text-sm font-semibold text-green-700">
+                  {page.total} rezultatov
+                </span>
+              </div>
 
               {page.items.length === 0 ? (
                 <p className="mt-6 text-alpine-500">
@@ -116,7 +130,7 @@ export default function RoutesPage() {
                   type="button"
                   disabled={offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                  className="rounded-md border border-alpine-200 px-3 py-1.5 text-sm font-medium text-alpine-600 hover:bg-alpine-50 disabled:opacity-40"
+                  className="rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50 disabled:opacity-40"
                 >
                   ← Prejšnja
                 </button>
@@ -124,7 +138,7 @@ export default function RoutesPage() {
                   type="button"
                   disabled={offset + PAGE_SIZE >= page.total}
                   onClick={() => setOffset(offset + PAGE_SIZE)}
-                  className="rounded-md border border-alpine-200 px-3 py-1.5 text-sm font-medium text-alpine-600 hover:bg-alpine-50 disabled:opacity-40"
+                  className="rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50 disabled:opacity-40"
                 >
                   Naslednja →
                 </button>
