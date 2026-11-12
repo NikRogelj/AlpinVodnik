@@ -56,6 +56,15 @@ class RouteEquipmentOut(BaseModel):
     is_mandatory: bool | None = None
 
 
+class RouteImageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    image_url: str
+    caption: str | None = None
+    order_number: int
+
+
 class RouteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -91,6 +100,7 @@ class RouteOut(BaseModel):
 
 class RouteDetailOut(RouteOut):
     equipment: list[RouteEquipmentOut] = []
+    images: list[RouteImageOut] = []
 
 
 class RoutePage(BaseModel):

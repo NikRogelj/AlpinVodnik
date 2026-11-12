@@ -78,7 +78,7 @@ CREATE TABLE route_images (
     route_id VARCHAR(255) NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
     image_url TEXT NOT NULL,                   -- Povezava do lokacije
     caption VARCHAR(255),                      -- Opis (npr. "Ključni raztečaj", "Skica smeri")
-    order_number INT NOT NULL,                 -- Stevilka lokcaije za riakz slik po vrsti
+    order_number INT NOT NULL,                 -- Stevilka lokcaije za priakz slik po vrsti  #0 is the main background/showcase/thumbnail image
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -112,7 +112,7 @@ CREATE TABLE user_favorites (
 -- Indeksi za filtriranje smeri v aplikaciji
 CREATE INDEX idx_routes_mountain ON routes(mountain_id);
 CREATE INDEX idx_routes_winter_gear ON routes(requires_winter_gear);
-CREATE INDEX idx_routes_difficulty ON routes(technical_difficulty);
+CREATE INDEX idx_routes_difficulty ON routes(climbing_difficulty);
 
 -- Indeksi za hitro nalaganje slik in poročil
 CREATE INDEX idx_route_images_route ON route_images(route_id);

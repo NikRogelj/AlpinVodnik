@@ -4,8 +4,11 @@ ZAČASNI razvojni endpointi. Aktivni samo, če je ENV=dev.
 POMEMBNO: podatki za smeri so TESTNI (okvirne vrednosti, ocene in koordinate
 parkirišč so približne). Za produkcijo jih zamenjaj z resnimi.
 
-Seed zapolni: users, mountains, routes, route_equipment.
-Ostale tabele (route_images, condition_reports, user_favorites) ostanejo prazne.
+Seed zapolni: users, mountains, routes, route_equipment, route_images.
+Slike za route_images so lokalni placeholderji (glej
+scripts/generate_dev_route_images.py); poti do njih sestavimo iz
+MEDIA_BASE_URL. Ostale tabele (condition_reports, user_favorites) ostanejo
+prazne.
 
 Vrste smeri (route_type) in obvezne ocene (glej chk_season_grades v SQL):
   summer_climbing   -> climbing_difficulty
@@ -17,8 +20,9 @@ Vrste smeri (route_type) in obvezne ocene (glej chk_season_grades v SQL):
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from src.config import settings
 from src.database import get_db
-from src.models import Mountain, Route, RouteEquipment, User
+from src.models import Mountain, Route, RouteEquipment, RouteImage, User
 
 router = APIRouter(prefix="/dev", tags=["dev (začasno)"])
 
@@ -104,7 +108,9 @@ def _route(
         "requires_winter_gear": requires_winter_gear,
         "route_elevation_gain_m": gain,
         "estimated_time_min": time_min,
-        "route_description_url": f"https://example.com/smeri/{id_}",
+        # Prej kazalo na neobstoječ https://example.com/smeri/..., zdaj na
+        # lokalno generirano besedilo (glej scripts/generate_dev_route_descriptions.py).
+        "route_description_url": f"{settings.MEDIA_BASE_URL}/routes/{id_}.txt",
         "parking_approach": parking,
         "parking_latitude": lat,
         "parking_longitude": lon,
@@ -239,6 +245,15 @@ EQUIPMENT_BY_TYPE = {
 }
 
 
+# Začasni opisi slik po vrstnem redu (order_number). 0 = naslovna slika.
+# Slikovne datoteke generira scripts/generate_dev_route_images.py.
+ROUTE_IMAGE_CAPTIONS = [
+    "Pogled na smer",
+    "Vstop v smer",
+    "Ključno mesto smeri",
+]
+
+
 def _upsert(db: Session, model, id_: str, **fields) -> bool:
     """Vrne True, če je bil zapis ustvarjen, False če posodobljen."""
     obj = db.get(model, id_)
@@ -253,8 +268,8 @@ def _upsert(db: Session, model, id_: str, **fields) -> bool:
 @router.post("/seed/all")
 def seed_all(db: Session = Depends(get_db)):
     """
-    Vstavi testne podatke v users, mountains, routes in route_equipment.
-    Idempotentno (upsert po id).
+    Vstavi testne podatke v users, mountains, routes, route_equipment in
+    route_images. Idempotentno (upsert po id).
     """
     # 1. Gore
     for id_, name, elevation, group in MOUNTAINS_SEED:
@@ -267,8 +282,9 @@ def seed_all(db: Session = Depends(get_db)):
         _upsert(db, User, user["id"], **{k: v for k, v in user.items() if k != "id"})
     db.flush()  # gore in uporabniki morajo obstajati pred smermi (FK)
 
-    # 3. Smeri + oprema
+    # 3. Smeri + oprema + slike
     equipment_n = 0
+    image_n = 0
     for route in ROUTES_SEED:
         _upsert(db, Route, route["id"], **{k: v for k, v in route.items() if k != "id"})
         db.flush()
@@ -292,12 +308,30 @@ def seed_all(db: Session = Depends(get_db)):
             )
             equipment_n += 1
 
+        # Najprej pobrišemo stare slike te smeri (enak razlog kot pri opremi).
+        for old in db.query(RouteImage).filter(RouteImage.route_id == route["id"]):
+            db.delete(old)
+        db.flush()
+
+        for order_number, caption in enumerate(ROUTE_IMAGE_CAPTIONS):
+            db.add(
+                RouteImage(
+                    id=f"{route['id']}-img-{order_number}",
+                    route_id=route["id"],
+                    image_url=f"{settings.MEDIA_BASE_URL}/images/routes/{route['id']}-{order_number}.jpg",
+                    caption=f"{caption} – {route['name']}",
+                    order_number=order_number,
+                )
+            )
+            image_n += 1
+
     db.commit()
     return {
         "users": len(SEED_USERS),
         "mountains": len(MOUNTAINS_SEED),
         "routes": len(ROUTES_SEED),
         "route_equipment": equipment_n,
+        "route_images": image_n,
     }
 
 

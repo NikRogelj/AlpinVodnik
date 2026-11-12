@@ -3,7 +3,13 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models import RouteType
-from src.schemas import RouteDetailOut, RouteEquipmentOut, RouteOut, RoutePage
+from src.schemas import (
+    RouteDetailOut,
+    RouteEquipmentOut,
+    RouteImageOut,
+    RouteOut,
+    RoutePage,
+)
 from src.services import routes_service
 from src.services.routes_service import RouteFilters, SortBy, SortOrder
 
@@ -101,14 +107,15 @@ def get_routes(
 
 @router.get("/{route_id}", response_model=RouteDetailOut)
 def get_route(route_id: str, db: Session = Depends(get_db)):
-    """Podrobnosti ene smeri skupaj z opremo."""
-    route, equipment = routes_service.get_route(db, route_id)
+    """Podrobnosti ene smeri skupaj z opremo in slikami."""
+    route, equipment, images = routes_service.get_route(db, route_id)
     if route is None:
         raise HTTPException(status_code=404, detail="Smer ne obstaja")
 
     return RouteDetailOut(
         **RouteOut.model_validate(route).model_dump(),
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
+        images=[RouteImageOut.model_validate(i) for i in images],
     )
 
 
