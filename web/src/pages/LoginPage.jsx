@@ -28,7 +28,8 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold text-alpine-900">Prijava</h1>
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+      <h1 className="text-3xl font-extrabold tracking-tight text-alpine-900">Prijava</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
@@ -76,6 +77,7 @@ export default function LoginPage() {
           Registriraj se
         </Link>
       </p>
+      </div>
     </div>
   );
 }

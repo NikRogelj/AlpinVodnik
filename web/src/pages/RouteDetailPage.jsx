@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { fetchText } from "../api/client.js";
 import { getRoute } from "../api/routes.js";
 import { ROUTE_TYPE_LABELS, routeDifficulty } from "../constants/routes.js";
+import RouteImageGallery from "../components/RouteImageGallery.jsx";
 
 function Stat({ label, value }) {
   if (value === null || value === undefined || value === "") return null;
@@ -23,6 +25,9 @@ export default function RouteDetailPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
+  const [fullDescription, setFullDescription] = useState("");
+  const [isDescriptionLoading, setIsDescriptionLoading] = useState(false);
+
   useEffect(() => {
     setIsLoading(true);
     setError("");
@@ -32,6 +37,16 @@ export default function RouteDetailPage() {
       .finally(() => setIsLoading(false));
   }, [routeId]);
 
+  useEffect(() => {
+    if (!route?.route_description_url) return;
+    setIsDescriptionLoading(true);
+    setFullDescription("");
+    fetchText(route.route_description_url)
+      .then(setFullDescription)
+      .catch(() => setFullDescription(""))
+      .finally(() => setIsDescriptionLoading(false));
+  }, [route?.route_description_url]);
+
   if (isLoading) {
     return <p className="mx-auto max-w-4xl px-4 py-8 text-alpine-500">Nalaganje...</p>;
   }
@@ -39,7 +54,10 @@ export default function RouteDetailPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <Link to="/routes" className="text-sm text-alpine-500 hover:underline">
+        <Link
+          to="/routes"
+          className="inline-block rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50"
+        >
           ← Nazaj na seznam poti
         </Link>
         <p className="mt-6 rounded-md bg-red-50 px-4 py-3 text-red-700">
@@ -65,14 +83,14 @@ export default function RouteDetailPage() {
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link
         to={`/mountains/${route.mountain_id}`}
-        className="text-sm text-alpine-500 hover:underline"
+        className="inline-block rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50"
       >
         ← Nazaj na goro
       </Link>
 
       <div className="mt-4 rounded-xl bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h1 className="text-3xl font-bold text-alpine-900">{route.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-alpine-900">{route.name}</h1>
         <span className="shrink-0 rounded-full bg-alpine-100 px-3 py-1 text-sm font-medium text-alpine-700">
           {ROUTE_TYPE_LABELS[route.route_type] || route.route_type}
         </span>
@@ -83,6 +101,8 @@ export default function RouteDetailPage() {
           Zahteva zimsko opremo
         </p>
       )}
+
+      <RouteImageGallery images={route.images} altFallback={route.name} />
 
       <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Ocena" value={difficulty} />
@@ -165,14 +185,20 @@ export default function RouteDetailPage() {
       )}
 
       {route.route_description_url && (
-        <a
-          href={route.route_description_url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-8 inline-block rounded-md bg-alpine-700 px-4 py-2 font-medium text-white hover:bg-alpine-600"
-        >
-          Celoten opis smeri →
-        </a>
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold text-alpine-800">Celoten opis smeri</h2>
+          {isDescriptionLoading && (
+            <p className="mt-3 text-alpine-500">Nalaganje opisa...</p>
+          )}
+          {!isDescriptionLoading && fullDescription && (
+            <p className="mt-3 whitespace-pre-line rounded-lg bg-alpine-50 p-4 text-alpine-800">
+              {fullDescription}
+            </p>
+          )}
+          {!isDescriptionLoading && !fullDescription && (
+            <p className="mt-3 text-alpine-500">Opisa trenutno ni mogoče prikazati.</p>
+          )}
+        </section>
       )}
       </div>
     </div>

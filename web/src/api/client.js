@@ -33,6 +33,16 @@ export async function apiPostJson(path, body, { token } = {}) {
   return response.json();
 }
 
+// Za absolutne URL-je (npr. route_description_url, ki kaže na /static/...),
+// ne na naše JSON API poti.
+export async function fetchText(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("Opisa ni bilo mogoče naložiti.");
+  }
+  return response.text();
+}
+
 export async function apiPostForm(path, formBody) {
   const response = await fetch(`${API_URL}${path}`, {
     method: "POST",
