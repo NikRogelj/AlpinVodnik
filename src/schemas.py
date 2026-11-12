@@ -22,6 +22,7 @@ class MountainOut(BaseModel):
     name: str
     elevation_m: int
     mountain_group: str | None = None
+    image_url: str | None = None
     created_at: datetime | None = None
 
 class UserRole(str, enum.Enum):

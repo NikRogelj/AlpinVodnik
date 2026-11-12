@@ -66,6 +66,7 @@ With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, ro
 ```bash
 python -m scripts.generate_dev_route_images
 python -m scripts.generate_dev_route_descriptions
+python -m scripts.generate_dev_mountain_images
 ```
 
 ### Tests

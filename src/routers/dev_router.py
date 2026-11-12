@@ -271,10 +271,17 @@ def seed_all(db: Session = Depends(get_db)):
     Vstavi testne podatke v users, mountains, routes, route_equipment in
     route_images. Idempotentno (upsert po id).
     """
-    # 1. Gore
+    # 1. Gore (image_url = lokalna placeholder slika, glej
+    # scripts/generate_dev_mountain_images.py)
     for id_, name, elevation, group in MOUNTAINS_SEED:
         _upsert(
-            db, Mountain, id_, name=name, elevation_m=elevation, mountain_group=group
+            db,
+            Mountain,
+            id_,
+            name=name,
+            elevation_m=elevation,
+            mountain_group=group,
+            image_url=f"{settings.MEDIA_BASE_URL}/images/mountains/{id_}.jpg",
         )
 
     # 2. Uporabniki

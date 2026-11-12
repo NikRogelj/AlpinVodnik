@@ -17,7 +17,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 
-# Generated dev seed content (recreate with scripts/generate_dev_route_images.py
-# and scripts/generate_dev_route_descriptions.py)
+# Generated dev seed content (recreate with scripts/generate_dev_route_images.py,
+# scripts/generate_dev_route_descriptions.py and scripts/generate_dev_mountain_images.py)
 static/images/
 static/routes/

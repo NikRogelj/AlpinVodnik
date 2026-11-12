@@ -20,6 +20,7 @@ CREATE TABLE mountains (
     name VARCHAR(255) NOT NULL,
     elevation_m INT NOT NULL,
     mountain_group VARCHAR(150),
+    image_url TEXT,                            -- Povezava do slike, ki predstavlja goro
 
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

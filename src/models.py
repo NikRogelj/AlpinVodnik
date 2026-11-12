@@ -27,6 +27,7 @@ class Mountain(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     elevation_m: Mapped[int] = mapped_column(Integer, nullable=False)
     mountain_group: Mapped[str | None] = mapped_column(String(150))
+    image_url: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.current_timestamp()
     )

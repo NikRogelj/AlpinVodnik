@@ -993,6 +993,17 @@
                         ],
                         "title": "Mountain Group"
                     },
+                    "image_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Image Url"
+                    },
                     "created_at": {
                         "anyOf": [
                             {

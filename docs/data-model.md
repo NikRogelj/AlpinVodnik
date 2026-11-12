@@ -27,6 +27,7 @@ erDiagram
         varchar(255) name
         int elevation_m
         varchar(150) mountain_group
+        text image_url
         timestamp created_at
     }
 
