@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from src.auth import get_current_user, require_role
@@ -174,6 +174,56 @@ def delete_route(
 ):
     """Izbriše smer. Dovoljeno samo adminom, in sicer katerokoli smer."""
     routes_service.delete_route(db, route_id)
+
+
+@router.post(
+    "/{route_id}/images",
+    response_model=list[RouteImageOut],
+    status_code=status.HTTP_201_CREATED,
+)
+def add_route_images(
+    route_id: str,
+    files: list[UploadFile] = File(..., description="Ena ali več slik smeri (JPEG/PNG/WEBP)"),
+    caption: str | None = Form(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Doda eno ali več slik v galerijo smeri (order_number se dodeli avtomatsko).
+    Dovoljeno avtorju smeri ali adminu.
+    """
+    images = routes_service.add_route_images(
+        db,
+        route_id,
+        files,
+        caption,
+        user_id=current_user.id,
+        is_admin=current_user.role == "admin",
+    )
+    return [RouteImageOut.model_validate(i) for i in images]
+
+
+@router.put("/{route_id}/images/thumbnail", response_model=RouteImageOut)
+def set_route_thumbnail(
+    route_id: str,
+    file: UploadFile = File(..., description="Naslovna slika smeri (order_number = 0)"),
+    caption: str | None = Form(None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Nastavi ali zamenja naslovno sliko smeri (order_number = 0).
+    Dovoljeno avtorju smeri ali adminu.
+    """
+    image = routes_service.set_route_thumbnail(
+        db,
+        route_id,
+        file,
+        caption,
+        user_id=current_user.id,
+        is_admin=current_user.role == "admin",
+    )
+    return RouteImageOut.model_validate(image)
 
 
 @router.get("/mountain/{mountain_id}", response_model=list[RouteOut])
