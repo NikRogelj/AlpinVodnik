@@ -97,8 +97,15 @@ def get_routes(
     except routes_service.InvalidFilter as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+
     return RoutePage(
-        items=[RouteOut.model_validate(r) for r in routes],
+        items=[
+            RouteOut.model_validate(r).model_copy(
+                update={"thumbnail_url": thumbnails.get(r.id)}
+            )
+            for r in routes
+        ],
         total=total,
         limit=limit,
         offset=offset,
@@ -112,8 +119,13 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
     if route is None:
         raise HTTPException(status_code=404, detail="Smer ne obstaja")
 
+    data = RouteOut.model_validate(route).model_dump()
+    data["thumbnail_url"] = next(
+        (img.image_url for img in images if img.order_number == 0), None
+    )
+
     return RouteDetailOut(
-        **RouteOut.model_validate(route).model_dump(),
+        **data,
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
         images=[RouteImageOut.model_validate(i) for i in images],
     )
@@ -124,4 +136,12 @@ def get_mountain_routes(mountain_id: str, db: Session = Depends(get_db)):
     routes = routes_service.get_routes_by_mountain_id(db, mountain_id)
     if routes is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
-    return routes
+
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+
+    return [
+        RouteOut.model_validate(r).model_copy(
+            update={"thumbnail_url": thumbnails.get(r.id)}
+        )
+        for r in routes
+    ]

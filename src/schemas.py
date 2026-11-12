@@ -85,6 +85,7 @@ class RouteOut(BaseModel):
     route_elevation_gain_m: int
     estimated_time_min: int
     route_description_url: str
+    thumbnail_url: str | None = None  # naslovna slika (route_images, order_number = 0), če obstaja
 
     parking_approach: str | None = None
     parking_latitude: float | None = None

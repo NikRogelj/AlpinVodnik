@@ -1120,6 +1120,17 @@
                         "type": "string",
                         "title": "Route Description Url"
                     },
+                    "thumbnail_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Thumbnail Url"
+                    },
                     "parking_approach": {
                         "anyOf": [
                             {
@@ -1411,6 +1422,17 @@
                     "route_description_url": {
                         "type": "string",
                         "title": "Route Description Url"
+                    },
+                    "thumbnail_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Thumbnail Url"
                     },
                     "parking_approach": {
                         "anyOf": [

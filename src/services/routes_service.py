@@ -269,6 +269,18 @@ def list_routes(
     return routes, total
 
 
+def get_thumbnails(db: Session, route_ids: list[str]) -> dict[str, str]:
+    """Vrne {route_id: image_url} za naslovno sliko (order_number = 0), kjer obstaja."""
+    if not route_ids:
+        return {}
+    rows = db.execute(
+        select(RouteImage.route_id, RouteImage.image_url).where(
+            RouteImage.route_id.in_(route_ids), RouteImage.order_number == 0
+        )
+    ).all()
+    return {route_id: image_url for route_id, image_url in rows}
+
+
 def get_route(
     db: Session, route_id: str
 ) -> tuple[Route | None, list[RouteEquipment], list[RouteImage]]:
