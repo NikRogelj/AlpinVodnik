@@ -23,6 +23,12 @@ from src.config import settings
 from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
 from src.schemas import RouteCreate, RouteOut, RouteUpdate
 
+# Lokalne statične datoteke (opisi smeri, slike). Pot do njih sestavimo iz
+# MEDIA_BASE_URL, strežemo jih preko /static (glej src/main.py).
+STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
+ROUTE_DESCRIPTIONS_DIR = STATIC_DIR / "routes"
+ROUTE_IMAGES_DIR = STATIC_DIR / "images" / "routes"
+
 # --- Lestvice ocen (od lažjega proti težjemu) --------------------------------
 # Težavnosti so v bazi nizi, zato jih za primerjavo in sortiranje preslikamo
 # v številčni rang po spodnjih lestvicah. Po potrebi dopolni.
@@ -360,13 +366,33 @@ def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
         )
 
 
+def _save_route_description(route_id: str, description: str) -> str:
+    """Zapiše besedilo opisa na disk in vrne javno dosegljiv URL do njega."""
+    ROUTE_DESCRIPTIONS_DIR.mkdir(parents=True, exist_ok=True)
+    (ROUTE_DESCRIPTIONS_DIR / f"{route_id}.txt").write_text(description, encoding="utf-8")
+    return f"{settings.MEDIA_BASE_URL}/routes/{route_id}.txt"
+
+
 def create_route(db: Session, data: RouteCreate, created_by: str) -> Route:
-    """Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik."""
+    """
+    Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik.
+    Besedilo opisa (data.description) se shrani kot datoteka, route_description_url
+    pa sestavi backend (uporabnik ne vnaša URL-ja sam).
+    """
     _require_route_grades(data)
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
-    route = Route(id=str(uuid.uuid4()), created_by=created_by, **data.model_dump())
+    route_id = str(uuid.uuid4())
+    fields = data.model_dump(exclude={"description"})
+    route_description_url = _save_route_description(route_id, data.description)
+
+    route = Route(
+        id=route_id,
+        created_by=created_by,
+        route_description_url=route_description_url,
+        **fields,
+    )
     db.add(route)
     db.commit()
     db.refresh(route)
@@ -378,7 +404,8 @@ def update_route(
 ) -> Route:
     """
     Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
-    vlogo admin (ureja katerokoli smer).
+    vlogo admin (ureja katerokoli smer). Besedilo opisa se prepiše v isto
+    datoteko (route_description_url ostane enak, saj je route_id nespremenjen).
     """
     route = db.get(Route, route_id)
     if route is None:
@@ -389,7 +416,10 @@ def update_route(
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
-    for key, value in data.model_dump().items():
+    fields = data.model_dump(exclude={"description"})
+    route.route_description_url = _save_route_description(route_id, data.description)
+
+    for key, value in fields.items():
         setattr(route, key, value)
     db.commit()
     db.refresh(route)
@@ -408,9 +438,6 @@ def delete_route(db: Session, route_id: str) -> None:
 # --- Nalaganje slik smeri -----------------------------------------------------
 # Slike se shranijo na disk (static/images/routes/) in pot do njih (MEDIA_BASE_URL)
 # v route_images. order_number = 0 je rezerviran za naslovno sliko (thumbnail).
-
-STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
-ROUTE_IMAGES_DIR = STATIC_DIR / "images" / "routes"
 
 ALLOWED_IMAGE_CONTENT_TYPES = {
     "image/jpeg": ".jpg",

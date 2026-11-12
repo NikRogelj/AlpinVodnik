@@ -1432,9 +1432,9 @@
                         "type": "integer",
                         "title": "Estimated Time Min"
                     },
-                    "route_description_url": {
+                    "description": {
                         "type": "string",
-                        "title": "Route Description Url"
+                        "title": "Description"
                     },
                     "parking_approach": {
                         "anyOf": [
@@ -1514,7 +1514,7 @@
                     "route_type",
                     "route_elevation_gain_m",
                     "estimated_time_min",
-                    "route_description_url",
+                    "description",
                     "approach_description"
                 ],
                 "title": "RouteCreate"
@@ -2179,9 +2179,9 @@
                         "type": "integer",
                         "title": "Estimated Time Min"
                     },
-                    "route_description_url": {
+                    "description": {
                         "type": "string",
-                        "title": "Route Description Url"
+                        "title": "Description"
                     },
                     "parking_approach": {
                         "anyOf": [
@@ -2261,7 +2261,7 @@
                     "route_type",
                     "route_elevation_gain_m",
                     "estimated_time_min",
-                    "route_description_url",
+                    "description",
                     "approach_description"
                 ],
                 "title": "RouteUpdate"

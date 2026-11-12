@@ -858,9 +858,9 @@ components:
         estimated_time_min:
           type: integer
           title: Estimated Time Min
-        route_description_url:
+        description:
           type: string
-          title: Route Description Url
+          title: Description
         parking_approach:
           anyOf:
           - type: string
@@ -901,7 +901,7 @@ components:
       - route_type
       - route_elevation_gain_m
       - estimated_time_min
-      - route_description_url
+      - description
       - approach_description
       title: RouteCreate
     RouteDetailOut:
@@ -1271,9 +1271,9 @@ components:
         estimated_time_min:
           type: integer
           title: Estimated Time Min
-        route_description_url:
+        description:
           type: string
-          title: Route Description Url
+          title: Description
         parking_approach:
           anyOf:
           - type: string
@@ -1314,7 +1314,7 @@ components:
       - route_type
       - route_elevation_gain_m
       - estimated_time_min
-      - route_description_url
+      - description
       - approach_description
       title: RouteUpdate
     SortBy:

@@ -73,7 +73,7 @@ class RouteCreate(BaseModel):
 
     route_elevation_gain_m: int
     estimated_time_min: int
-    route_description_url: str
+    description: str  # besedilo opisa smeri; backend ga shrani in sam sestavi route_description_url
 
     parking_approach: str | None = None
     parking_latitude: float | None = None
