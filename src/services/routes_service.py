@@ -11,13 +11,15 @@ Filter, ki ga uporabnik ne poda, se ne uporabi.
 """
 
 import enum
+import uuid
 from dataclasses import dataclass
 
+from fastapi import HTTPException, status
 from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
-from src.schemas import RouteOut
+from src.schemas import RouteCreate, RouteOut, RouteUpdate
 
 # --- Lestvice ocen (od lažjega proti težjemu) --------------------------------
 # Težavnosti so v bazi nizi, zato jih za primerjavo in sortiranje preslikamo
@@ -310,6 +312,87 @@ def get_route(
 def get_routes_by_mountain_id(db: Session, mountain_id: str) -> list[Route]:
     if db.get(Mountain, mountain_id) is None:
         return None
-    
+
     stmt = select(Route).where(mountain_id == Route.mountain_id).order_by(Route.name,Route.id)
     return list(db.scalars(stmt).all())
+
+
+# --- Ustvarjanje, urejanje in brisanje smeri ---------------------------------
+# Avtorizacija (kdo lahko kliče te funkcije) se preveri v routerju (vloga),
+# lastništvo (created_by) pa tukaj, saj je to poslovno pravilo.
+
+
+def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
+    """Enaka zahteva kot chk_season_grades v SQL shemi, a z razumljivo 422 napako."""
+    t = data.route_type
+    if t == RouteType.summer_climbing and not data.climbing_difficulty:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za poletno plezanje je obvezna ocena climbing_difficulty.",
+        )
+    if t == RouteType.winter_climbing and not data.winter_grade:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za zimsko/mešano plezanje je obvezna ocena winter_grade.",
+        )
+    if t == RouteType.ice_climbing and not data.ice_climbing_grade:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za ledno plezanje je obvezna ocena ice_climbing_grade.",
+        )
+    if t == RouteType.ski_mountainering and not (
+        data.ski_grade and data.avarge_slope and data.max_slope
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Za turno smučanje so obvezni ski_grade, avarge_slope in max_slope.",
+        )
+
+
+def create_route(db: Session, data: RouteCreate, created_by: str) -> Route:
+    """Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik."""
+    _require_route_grades(data)
+    if db.get(Mountain, data.mountain_id) is None:
+        raise HTTPException(status_code=404, detail="Gora ne obstaja")
+
+    route = Route(id=str(uuid.uuid4()), created_by=created_by, **data.model_dump())
+    db.add(route)
+    db.commit()
+    db.refresh(route)
+    return route
+
+
+def update_route(
+    db: Session, route_id: str, data: RouteUpdate, user_id: str, is_admin: bool
+) -> Route:
+    """
+    Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
+    vlogo admin (ureja katerokoli smer).
+    """
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    if not is_admin and route.created_by != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Urejaš lahko samo smeri, ki si jih ustvaril sam.",
+        )
+
+    _require_route_grades(data)
+    if db.get(Mountain, data.mountain_id) is None:
+        raise HTTPException(status_code=404, detail="Gora ne obstaja")
+
+    for key, value in data.model_dump().items():
+        setattr(route, key, value)
+    db.commit()
+    db.refresh(route)
+    return route
+
+
+def delete_route(db: Session, route_id: str) -> None:
+    """Izbriše smer. Dovoljeno samo adminom (vloga se preveri v routerju)."""
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=404, detail="Smer ne obstaja")
+    db.delete(route)
+    db.commit()

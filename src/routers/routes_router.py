@@ -1,14 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from src.auth import get_current_user, require_role
 from src.database import get_db
-from src.models import RouteType
+from src.models import RouteType, User
 from src.schemas import (
+    RouteCreate,
     RouteDetailOut,
     RouteEquipmentOut,
     RouteImageOut,
     RouteOut,
     RoutePage,
+    RouteUpdate,
 )
 from src.services import routes_service
 from src.services.routes_service import RouteFilters, SortBy, SortOrder
@@ -112,6 +115,17 @@ def get_routes(
     )
 
 
+@router.post("", response_model=RouteOut, status_code=status.HTTP_201_CREATED)
+def create_route(
+    route_data: RouteCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Doda novo smer. Avtor postane prijavljeni uporabnik."""
+    route = routes_service.create_route(db, route_data, created_by=current_user.id)
+    return RouteOut.model_validate(route)
+
+
 @router.get("/{route_id}", response_model=RouteDetailOut)
 def get_route(route_id: str, db: Session = Depends(get_db)):
     """Podrobnosti ene smeri skupaj z opremo in slikami."""
@@ -129,6 +143,37 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
         images=[RouteImageOut.model_validate(i) for i in images],
     )
+
+
+@router.put("/{route_id}", response_model=RouteOut)
+def update_route(
+    route_id: str,
+    route_data: RouteUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Posodobi smer. Dovoljeno avtorju smeri (created_by) ali uporabniku z
+    vlogo admin, ki lahko ureja katerokoli smer.
+    """
+    route = routes_service.update_route(
+        db,
+        route_id,
+        route_data,
+        user_id=current_user.id,
+        is_admin=current_user.role == "admin",
+    )
+    return RouteOut.model_validate(route)
+
+
+@router.delete("/{route_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_route(
+    route_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role("admin")),
+):
+    """Izbriše smer. Dovoljeno samo adminom, in sicer katerokoli smer."""
+    routes_service.delete_route(db, route_id)
 
 
 @router.get("/mountain/{mountain_id}", response_model=list[RouteOut])

@@ -744,6 +744,51 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Create Route",
+                "description": "Doda novo smer. Avtor postane prijavljeni uporabnik.",
+                "operationId": "create_route_routes_post",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RouteCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/routes/{route_id}": {
@@ -775,6 +820,101 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Update Route",
+                "description": "Posodobi smer. Dovoljeno avtorju smeri (created_by) ali uporabniku z\nvlogo admin, ki lahko ureja katerokoli smer.",
+                "operationId": "update_route_routes__route_id__put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RouteUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Delete Route",
+                "description": "Izbriše smer. Dovoljeno samo adminom, in sicer katerokoli smer.",
+                "operationId": "delete_route_routes__route_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
                     },
                     "422": {
                         "description": "Validation Error",
@@ -1024,6 +1164,185 @@
                     "elevation_m"
                 ],
                 "title": "MountainOut"
+            },
+            "RouteCreate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "type": "boolean",
+                        "title": "Requires Winter Gear",
+                        "default": false
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "title": "Estimated Time Min"
+                    },
+                    "route_description_url": {
+                        "type": "string",
+                        "title": "Route Description Url"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "title": "Approach Description"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "route_description_url",
+                    "approach_description"
+                ],
+                "title": "RouteCreate"
             },
             "RouteDetailOut": {
                 "properties": {
@@ -1592,6 +1911,185 @@
                     "ski_mountainering"
                 ],
                 "title": "RouteType"
+            },
+            "RouteUpdate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "type": "boolean",
+                        "title": "Requires Winter Gear",
+                        "default": false
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "title": "Estimated Time Min"
+                    },
+                    "route_description_url": {
+                        "type": "string",
+                        "title": "Route Description Url"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "title": "Approach Description"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "route_description_url",
+                    "approach_description"
+                ],
+                "title": "RouteUpdate"
             },
             "SortBy": {
                 "type": "string",
