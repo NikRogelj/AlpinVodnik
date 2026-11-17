@@ -51,6 +51,13 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=8, max_length=72)
 
 
+class PasswordUpdate(BaseModel):
+    # Obvezno, kadar uporabnik spreminja svoje lastno geslo (potrditev identitete).
+    # Admin, ki ponastavlja geslo drugega uporabnika, tega polja ne potrebuje.
+    current_password: str | None = None
+    new_password: str = Field(min_length=8, max_length=72)
+
+
 class RouteEquipmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

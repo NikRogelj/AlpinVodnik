@@ -210,6 +210,151 @@
                 ]
             }
         },
+        "/users/{user_id}": {
+            "get": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get User",
+                "description": "Podrobnosti enega uporabnika. Dovoljeno samo adminu.",
+                "operationId": "get_user_users__user_id__get",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Delete User",
+                "description": "Izbriše uporabnika. Dovoljeno uporabniku samemu (lasten račun) ali adminu (katerikoli račun).",
+                "operationId": "delete_user_users__user_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/password": {
+            "put": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update Password",
+                "description": "Posodobi geslo. Dovoljeno uporabniku samemu (zahteva potrditev trenutnega\ngesla) ali adminu, ki lahko ponastavi geslo katerikoli uporabniku brez\npotrditve (saj trenutnega gesla ne pozna).",
+                "operationId": "update_password_users__user_id__password_put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/routes": {
             "get": {
                 "tags": [
@@ -485,7 +630,7 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "minimum": 0.0
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -504,7 +649,7 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "minimum": 0.0
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -657,8 +802,8 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "maximum": 90.0,
-                                    "minimum": 0.0
+                                    "maximum": 90,
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -675,8 +820,8 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "maximum": 90.0,
-                                    "minimum": 0.0
+                                    "maximum": 90,
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -693,8 +838,8 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "maximum": 90.0,
-                                    "minimum": 0.0
+                                    "maximum": 90,
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -711,8 +856,8 @@
                             "anyOf": [
                                 {
                                     "type": "number",
-                                    "maximum": 90.0,
-                                    "minimum": 0.0
+                                    "maximum": 90,
+                                    "minimum": 0
                                 },
                                 {
                                     "type": "null"
@@ -1339,6 +1484,32 @@
                     "elevation_m"
                 ],
                 "title": "MountainOut"
+            },
+            "PasswordUpdate": {
+                "properties": {
+                    "current_password": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Current Password"
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 8,
+                        "title": "New Password"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "new_password"
+                ],
+                "title": "PasswordUpdate"
             },
             "RouteCreate": {
                 "properties": {

@@ -68,6 +68,61 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalars(select(User).where(User.email == email)).first()
 
 
+def get_user_by_id(db: Session, user_id: str) -> User | None:
+    return db.get(User, user_id)
+
+
+def _require_self_or_admin(target_user_id: str, current_user_id: str, is_admin: bool) -> None:
+    """Dovoljeno uporabniku samemu (lasten račun) ali uporabniku z vlogo admin."""
+    if not is_admin and current_user_id != target_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dovoljeno samo nad lastnim računom.",
+        )
+
+
+def delete_user(db: Session, user_id: str, current_user_id: str, is_admin: bool) -> None:
+    """Izbriše uporabnika. Dovoljeno uporabniku samemu ali adminu (katerikoli račun)."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Uporabnik ne obstaja.")
+    _require_self_or_admin(user_id, current_user_id, is_admin)
+    db.delete(user)
+    db.commit()
+
+
+def update_password(
+    db: Session,
+    user_id: str,
+    current_password: str | None,
+    new_password: str,
+    current_user_id: str,
+    is_admin: bool,
+) -> User:
+    """
+    Posodobi geslo. Dovoljeno uporabniku samemu ali adminu (katerikoli račun).
+    Kadar uporabnik spreminja svoje lastno geslo (tudi če je admin), mora
+    najprej potrditi trenutno geslo; admin, ki ponastavlja geslo drugega
+    uporabnika, trenutnega gesla ne pozna in ga zato ne potrebuje.
+    """
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Uporabnik ne obstaja.")
+    _require_self_or_admin(user_id, current_user_id, is_admin)
+
+    if current_user_id == user_id:
+        if not current_password or not verify_password(current_password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Napačno trenutno geslo.",
+            )
+
+    user.password_hash = get_password_hash(new_password)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def authenticate_user(db: Session, email: str, password: str) -> User | None:
     user = get_user_by_email(db, email)
     if not user or not verify_password(password, user.password_hash):
