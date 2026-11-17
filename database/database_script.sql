@@ -110,11 +110,17 @@ CREATE TABLE user_favorites (
     PRIMARY KEY (user_id, route_id)
 );
 
--- Indeksi za filtriranje smeri v aplikaciji
+-- Indeksi za filtriranje in povezovanje smeri (JOIN na mountains, lastništvo)
 CREATE INDEX idx_routes_mountain ON routes(mountain_id);
-CREATE INDEX idx_routes_winter_gear ON routes(requires_winter_gear);
-CREATE INDEX idx_routes_difficulty ON routes(climbing_difficulty);
+CREATE INDEX idx_routes_created_by ON routes(created_by);
 
--- Indeksi za hitro nalaganje slik in poročil
-CREATE INDEX idx_route_images_route ON route_images(route_id);
+-- Indeksi za hitro nalaganje slik in opreme smeri (route_id je v obeh primerih
+-- edini filter; pri slikah se poleg tega filtrira/sortira po order_number)
+CREATE INDEX idx_route_images_route_order ON route_images(route_id, order_number);
+CREATE INDEX idx_route_equipment_route ON route_equipment(route_id);
+
+-- Indeksi za poročila o razmerah in priljubljene (route_id/user_id kot tuji
+-- ključi z ON DELETE CASCADE oz. SET NULL)
 CREATE INDEX idx_condition_reports_route ON condition_reports(route_id, created_at DESC);
+CREATE INDEX idx_condition_reports_user ON condition_reports(user_id);
+CREATE INDEX idx_user_favorites_route ON user_favorites(route_id);
