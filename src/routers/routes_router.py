@@ -149,6 +149,22 @@ def get_unverified_routes(
     ]
 
 
+@router.get("/mine", response_model=list[RouteOut])
+def get_my_routes(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Seznam vseh lastnih smeri (ne glede na verified)."""
+    routes = routes_service.list_my_routes(db, current_user.id)
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    return [
+        RouteOut.model_validate(r).model_copy(
+            update={"thumbnail_url": thumbnails.get(r.id)}
+        )
+        for r in routes
+    ]
+
+
 @router.get("/{route_id}", response_model=RouteDetailOut)
 def get_route(route_id: str, db: Session = Depends(get_db)):
     """Podrobnosti ene smeri skupaj z opremo in slikami."""

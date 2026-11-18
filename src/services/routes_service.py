@@ -329,6 +329,19 @@ def list_unverified_routes(db: Session) -> list[Route]:
     return list(db.scalars(stmt).all())
 
 
+def list_my_routes(db: Session, user_id: str) -> list[Route]:
+    """
+    Vrne vse smeri uporabnika (created_by), ne glede na verified - izjema od
+    splošnega pravila, ker avtor mora videti tudi svoje še nepotrjene smeri.
+    """
+    stmt = (
+        select(Route)
+        .where(Route.created_by == user_id)
+        .order_by(Route.created_at.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
 def verify_route(db: Session, route_id: str) -> Route:
     """Označi smer kot preverjeno. Če je že verified, se ne spremeni nič (idempotentno)."""
     route = db.get(Route, route_id)

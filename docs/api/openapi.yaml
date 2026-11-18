@@ -608,6 +608,25 @@ paths:
                 title: Response Get Unverified Routes Routes Unverified Get
       security:
       - OAuth2PasswordBearer: []
+  /routes/mine:
+    get:
+      tags:
+      - routes
+      summary: Get My Routes
+      description: Seznam vseh lastnih smeri (ne glede na verified).
+      operationId: get_my_routes_routes_mine_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RouteOut'
+                type: array
+                title: Response Get My Routes Routes Mine Get
+      security:
+      - OAuth2PasswordBearer: []
   /routes/{route_id}:
     get:
       tags:
