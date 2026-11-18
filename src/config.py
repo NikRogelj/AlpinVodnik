@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     MEDIA_BASE_URL: str = "http://localhost:8000/static"  # osnova za URL-je do slik v static/
     CORS_ORIGINS: str  # seznam, ločen z vejicami
 
+    # Ob zagonu se uporabnik s tem emailom (če obstaja) nastavi na vlogo admin.
+    # Ne ustvari računa - če uporabnik ne obstaja, se nič ne zgodi.
+    BOOTSTRAP_ADMIN_EMAIL: str | None = None
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

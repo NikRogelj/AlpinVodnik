@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -6,10 +7,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from src.config import settings
-from src.database import engine
+from src.database import SessionLocal, engine
 from src.routers import mountains_router, users_router, routes_router
+from src.services import users_service
 
-app = FastAPI(title="Project Center API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Ob zagonu: če je BOOTSTRAP_ADMIN_EMAIL (.env) podan in uporabnik s tem
+    # emailom obstaja, mu dodeli vlogo admin (glej users_service).
+    db = SessionLocal()
+    try:
+        users_service.ensure_bootstrap_admin(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title="Project Center API", lifespan=lifespan)
 
 # Statične datoteke (slike smeri ipd.). Pot do njih sestavimo iz MEDIA_BASE_URL.
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"

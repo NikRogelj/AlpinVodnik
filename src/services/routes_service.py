@@ -255,8 +255,9 @@ def list_routes(
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[Route], int]:
-    """Vrne (smeri na strani, skupno število zadetkov)."""
+    """Vrne (smeri na strani, skupno število zadetkov). Prikažejo se samo preverjene smeri."""
     conds = _build_conditions(filters)
+    conds.append(Route.verified.is_(True))
 
     total = db.execute(    #poišče število takih poti
         select(func.count(Route.id))
@@ -318,11 +319,38 @@ def get_route(
     )
     return route, equipment, images
 
+def list_unverified_routes(db: Session) -> list[Route]:
+    """Vrne vse neprverjene smeri (verified = false), za admin pregled."""
+    stmt = (
+        select(Route)
+        .where(Route.verified.is_(False))
+        .order_by(Route.created_at.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def verify_route(db: Session, route_id: str) -> Route:
+    """Označi smer kot preverjeno. Če je že verified, se ne spremeni nič (idempotentno)."""
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Smer ne obstaja.")
+    if not route.verified:
+        route.verified = True
+        db.commit()
+        db.refresh(route)
+    return route
+
+
 def get_routes_by_mountain_id(db: Session, mountain_id: str) -> list[Route]:
+    """Vrne smeri gore. Prikažejo se samo preverjene smeri."""
     if db.get(Mountain, mountain_id) is None:
         return None
 
-    stmt = select(Route).where(mountain_id == Route.mountain_id).order_by(Route.name,Route.id)
+    stmt = (
+        select(Route)
+        .where(Route.mountain_id == mountain_id, Route.verified.is_(True))
+        .order_by(Route.name, Route.id)
+    )
     return list(db.scalars(stmt).all())
 
 
@@ -516,7 +544,8 @@ def update_route(
     vlogo admin (ureja katerokoli smer). Besedilo opisa se prepiše v isto
     datoteko (route_description_url ostane enak, saj je route_id nespremenjen).
     Oprema (data.equipment) se v celoti zamenja s podanim seznamom; slike
-    (route_images) te operacije ne spremeni, le vrne trenutno stanje.
+    (route_images) te operacije ne spremeni, le vrne trenutno stanje. Ob kakrnsikoli
+    spremembi se verified nastavi nazaj na false, saj je smer spremenjena in jo je potrebno ponovno preveriti
     """
     route = db.get(Route, route_id)
     if route is None:
@@ -532,6 +561,7 @@ def update_route(
 
     for key, value in fields.items():
         setattr(route, key, value)
+    route.verified = False
 
     equipment = _replace_route_equipment(db, route_id, data.equipment)
 
@@ -552,11 +582,24 @@ def update_route(
     return route, equipment, images
 
 
-def delete_route(db: Session, route_id: str) -> None:
-    """Izbriše smer. Dovoljeno samo adminom (vloga se preveri v routerju)."""
+def delete_route(db: Session, route_id: str, user_id: str, is_admin: bool) -> None:
+    """
+    Izbriše smer. Admin lahko izbriše katerokoli smer, kadarkoli. Avtor smeri
+    jo lahko izbriše samo dokler ni potrjena (verified = false) - ko je enkrat
+    potrjena, jo lahko izbriše samo admin.
+    """
     route = db.get(Route, route_id)
     if route is None:
         raise HTTPException(status_code=404, detail="Smer ne obstaja")
+
+    _require_route_owner(route, user_id, is_admin)
+
+    if route.verified and not is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Potrjeno smer lahko izbriše samo admin.",
+        )
+
     db.delete(route)
     db.commit()
 
