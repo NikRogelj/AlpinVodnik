@@ -127,9 +127,26 @@ def create_route(
     )
     return RouteDetailOut(
         **RouteOut.model_validate(route).model_dump(),
+        verified=route.verified,
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
         images=[],
     )
+
+
+@router.get("/unverified", response_model=list[RouteOut])
+def get_unverified_routes(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role("admin")),
+):
+    """Seznam vseh neperverjenih smeri (verified = false). Dovoljeno samo adminu."""
+    routes = routes_service.list_unverified_routes(db)
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    return [
+        RouteOut.model_validate(r).model_copy(
+            update={"thumbnail_url": thumbnails.get(r.id)}
+        )
+        for r in routes
+    ]
 
 
 @router.get("/{route_id}", response_model=RouteDetailOut)
@@ -146,6 +163,7 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
 
     return RouteDetailOut(
         **data,
+        verified=route.verified,
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
         images=[RouteImageOut.model_validate(i) for i in images],
     )
@@ -176,6 +194,28 @@ def update_route(
     )
     return RouteDetailOut(
         **data,
+        verified=route.verified,
+        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
+        images=[RouteImageOut.model_validate(i) for i in images],
+    )
+
+
+@router.put("/{route_id}/verify", response_model=RouteDetailOut)
+def verify_route(
+    route_id: str,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role("admin")),
+):
+    """Označi smer kot preverjeno (verified = true), če še ni. Dovoljeno samo adminu."""
+    routes_service.verify_route(db, route_id)
+    route, equipment, images = routes_service.get_route(db, route_id)
+    data = RouteOut.model_validate(route).model_dump()
+    data["thumbnail_url"] = next(
+        (img.image_url for img in images if img.order_number == 0), None
+    )
+    return RouteDetailOut(
+        **data,
+        verified=route.verified,
         equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
         images=[RouteImageOut.model_validate(i) for i in images],
     )
@@ -184,11 +224,19 @@ def update_route(
 @router.delete("/{route_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_route(
     route_id: str,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-    _: User = Depends(require_role("admin")),
 ):
-    """Izbriše smer. Dovoljeno samo adminom, in sicer katerokoli smer."""
-    routes_service.delete_route(db, route_id)
+    """
+    Izbriše smer. Dovoljeno avtorju smeri, dokler ni potrjena (verified = false),
+    ali adminu kadarkoli (katerokoli smer, ne glede na verified).
+    """
+    routes_service.delete_route(
+        db,
+        route_id,
+        user_id=current_user.id,
+        is_admin=current_user.role == "admin",
+    )
 
 
 @router.post(

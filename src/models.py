@@ -94,6 +94,10 @@ class Route(Base):
         Boolean, server_default="false"
     )
 
+    verified: Mapped[bool] = mapped_column(
+        Boolean, server_default="false", nullable=False
+    )
+
     route_elevation_gain_m: Mapped[int] = mapped_column(Integer, nullable=False)
     estimated_time_min: Mapped[int] = mapped_column(Integer, nullable=False)
     route_description_url: Mapped[str] = mapped_column(String(255), nullable=False)

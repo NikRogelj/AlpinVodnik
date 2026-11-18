@@ -47,7 +47,10 @@ CREATE TABLE routes (
     
     -- Ali smer zahteva zimsko opremo (cepine, dereze)
     requires_winter_gear BOOLEAN DEFAULT FALSE,
-    
+
+    -- Ali je smer preverjena/potrjena (npr. s strani moderatorja/admina)
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+
     -- Ostali parametri...
     route_elevation_gain_m INT NOT NULL,
     estimated_time_min INT NOT NULL,
