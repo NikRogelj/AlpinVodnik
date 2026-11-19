@@ -101,11 +101,15 @@ def get_routes(
         raise HTTPException(status_code=422, detail=str(exc))
 
     thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    like_counts = routes_service.get_like_counts(db, [r.id for r in routes])
 
     return RoutePage(
         items=[
             RouteOut.model_validate(r).model_copy(
-                update={"thumbnail_url": thumbnails.get(r.id)}
+                update={
+                    "thumbnail_url": thumbnails.get(r.id),
+                    "like_count": like_counts.get(r.id, 0),
+                }
             )
             for r in routes
         ],
@@ -141,9 +145,13 @@ def get_unverified_routes(
     """Seznam vseh neperverjenih smeri (verified = false). Dovoljeno samo adminu."""
     routes = routes_service.list_unverified_routes(db)
     thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    like_counts = routes_service.get_like_counts(db, [r.id for r in routes])
     return [
         RouteOut.model_validate(r).model_copy(
-            update={"thumbnail_url": thumbnails.get(r.id)}
+            update={
+                "thumbnail_url": thumbnails.get(r.id),
+                "like_count": like_counts.get(r.id, 0),
+            }
         )
         for r in routes
     ]
@@ -157,9 +165,33 @@ def get_my_routes(
     """Seznam vseh lastnih smeri (ne glede na verified)."""
     routes = routes_service.list_my_routes(db, current_user.id)
     thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    like_counts = routes_service.get_like_counts(db, [r.id for r in routes])
     return [
         RouteOut.model_validate(r).model_copy(
-            update={"thumbnail_url": thumbnails.get(r.id)}
+            update={
+                "thumbnail_url": thumbnails.get(r.id),
+                "like_count": like_counts.get(r.id, 0),
+            }
+        )
+        for r in routes
+    ]
+
+
+@router.get("/liked", response_model=list[RouteOut])
+def get_liked_routes(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Seznam vseh smeri, ki jih je prijavljeni uporabnik dodal med priljubljene."""
+    routes = routes_service.list_liked_routes(db, current_user.id)
+    thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    like_counts = routes_service.get_like_counts(db, [r.id for r in routes])
+    return [
+        RouteOut.model_validate(r).model_copy(
+            update={
+                "thumbnail_url": thumbnails.get(r.id),
+                "like_count": like_counts.get(r.id, 0),
+            }
         )
         for r in routes
     ]
@@ -176,6 +208,7 @@ def get_route(route_id: str, db: Session = Depends(get_db)):
     data["thumbnail_url"] = next(
         (img.image_url for img in images if img.order_number == 0), None
     )
+    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
 
     return RouteDetailOut(
         **data,
@@ -208,6 +241,7 @@ def update_route(
     data["thumbnail_url"] = next(
         (img.image_url for img in images if img.order_number == 0), None
     )
+    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
     return RouteDetailOut(
         **data,
         verified=route.verified,
@@ -229,6 +263,7 @@ def verify_route(
     data["thumbnail_url"] = next(
         (img.image_url for img in images if img.order_number == 0), None
     )
+    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
     return RouteDetailOut(
         **data,
         verified=route.verified,
@@ -253,6 +288,26 @@ def delete_route(
         user_id=current_user.id,
         is_admin=current_user.role == "admin",
     )
+
+
+@router.post("/{route_id}/like", status_code=status.HTTP_204_NO_CONTENT)
+def like_route(
+    route_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Doda smer med priljubljene prijavljenega uporabnika."""
+    routes_service.like_route(db, current_user.id, route_id)
+
+
+@router.delete("/{route_id}/like", status_code=status.HTTP_204_NO_CONTENT)
+def unlike_route(
+    route_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Odstrani smer iz priljubljenih prijavljenega uporabnika."""
+    routes_service.unlike_route(db, current_user.id, route_id)
 
 
 @router.post(
@@ -312,10 +367,14 @@ def get_mountain_routes(mountain_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
     thumbnails = routes_service.get_thumbnails(db, [r.id for r in routes])
+    like_counts = routes_service.get_like_counts(db, [r.id for r in routes])
 
     return [
         RouteOut.model_validate(r).model_copy(
-            update={"thumbnail_url": thumbnails.get(r.id)}
+            update={
+                "thumbnail_url": thumbnails.get(r.id),
+                "like_count": like_counts.get(r.id, 0),
+            }
         )
         for r in routes
     ]

@@ -21,7 +21,7 @@ from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from src.config import settings
-from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType
+from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType, UserFavorite
 from src.schemas import RouteCreate, RouteEquipmentCreate, RouteOut, RouteUpdate
 
 # Lokalne statične datoteke (opisi smeri, slike). Pot do njih sestavimo iz
@@ -293,6 +293,18 @@ def get_thumbnails(db: Session, route_ids: list[str]) -> dict[str, str]:
     return {route_id: image_url for route_id, image_url in rows}
 
 
+def get_like_counts(db: Session, route_ids: list[str]) -> dict[str, int]:
+    """Vrne {route_id: število priljubljenih}; route_id brez vnosov ni v rezultatu (štej kot 0)."""
+    if not route_ids:
+        return {}
+    rows = db.execute(
+        select(UserFavorite.route_id, func.count(UserFavorite.user_id))
+        .where(UserFavorite.route_id.in_(route_ids))
+        .group_by(UserFavorite.route_id)
+    ).all()
+    return {route_id: count for route_id, count in rows}
+
+
 def get_route(
     db: Session, route_id: str
 ) -> tuple[Route | None, list[RouteEquipment], list[RouteImage]]:
@@ -338,6 +350,41 @@ def list_my_routes(db: Session, user_id: str) -> list[Route]:
         select(Route)
         .where(Route.created_by == user_id)
         .order_by(Route.created_at.desc())
+    )
+    return list(db.scalars(stmt).all())
+
+
+def like_route(db: Session, user_id: str, route_id: str) -> None:
+    """Doda smer med priljubljene. Idempotentno - če je že priljubljena, se ne zgodi nič."""
+    route = db.get(Route, route_id)
+    if route is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Smer ne obstaja.")
+
+    existing = db.get(UserFavorite, {"user_id": user_id, "route_id": route_id})
+    if existing is not None:
+        return
+
+    db.add(UserFavorite(user_id=user_id, route_id=route_id))
+    db.commit()
+
+
+def unlike_route(db: Session, user_id: str, route_id: str) -> None:
+    """Odstrani smer iz priljubljenih. Idempotentno - če ni priljubljena, se ne zgodi nič."""
+    favorite = db.get(UserFavorite, {"user_id": user_id, "route_id": route_id})
+    if favorite is None:
+        return
+
+    db.delete(favorite)
+    db.commit()
+
+
+def list_liked_routes(db: Session, user_id: str) -> list[Route]:
+    """Vrne vse smeri, ki jih je uporabnik dodal med priljubljene."""
+    stmt = (
+        select(Route)
+        .join(UserFavorite, UserFavorite.route_id == Route.id)
+        .where(UserFavorite.user_id == user_id)
+        .order_by(UserFavorite.created_at.desc())
     )
     return list(db.scalars(stmt).all())
 
