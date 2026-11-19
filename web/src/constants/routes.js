@@ -32,6 +32,24 @@ export const GRADE_SCALES_BY_TYPE = {
   ski_mountainering: { scale: SKI_SCALE, label: "Smučarska ocena", fromKey: "ski_grade_from", toKey: "ski_grade_to" },
 };
 
+// Polje z oceno za izbrano vrsto smeri (uporabljeno v obrazcu za dodajanje/urejanje poti).
+export const GRADE_FIELD_BY_TYPE = {
+  summer_climbing: { field: "climbing_difficulty", scale: FRENCH_SCALE, label: "Plezalna ocena (franc.)" },
+  winter_climbing: { field: "winter_grade", scale: WINTER_SCALE, label: "Zimska ocena" },
+  ice_climbing: { field: "ice_climbing_grade", scale: ICE_SCALE, label: "Ledna ocena" },
+  ski_mountainering: { field: "ski_grade", scale: SKI_SCALE, label: "Smučarska ocena" },
+};
+
+// Vsa polja ocen/naklona - backend zahteva, da so polja drugih vrst smeri prazna.
+export const ALL_GRADE_FIELDS = [
+  "climbing_difficulty",
+  "winter_grade",
+  "ice_climbing_grade",
+  "ski_grade",
+  "avarge_slope",
+  "max_slope",
+];
+
 export const SORT_OPTIONS = [
   { value: "name", label: "Ime" },
   { value: "difficulty", label: "Težavnost" },

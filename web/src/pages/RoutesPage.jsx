@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { Compass } from "lucide-react";
 
 import { listRoutes } from "../api/routes.js";
 import RouteCard from "../components/RouteCard.jsx";
 import RouteFilters from "../components/RouteFilters.jsx";
+import Button from "../components/ui/Button.jsx";
+import PageHero from "../components/ui/PageHero.jsx";
 
 const PAGE_SIZE = 20;
 
@@ -68,22 +71,12 @@ export default function RoutesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="rounded-xl bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-green-700">
-            Razišči poti
-          </span>
-          <span className="text-xs font-medium uppercase tracking-wide text-alpine-400">
-            Alpinistične smeri
-          </span>
-        </div>
-        <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-alpine-900 sm:text-4xl">
-          Vse poti
-        </h1>
-        <p className="mt-1 text-alpine-500">
-          Filtriraj po vrsti smeri, zahtevnosti in dostopu.
-        </p>
-      </div>
+      <PageHero
+        icon={Compass}
+        badge="Razišči poti"
+        title="Vse poti"
+        subtitle="Filtriraj po vrsti smeri, zahtevnosti in dostopu."
+      />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <RouteFilters
@@ -94,25 +87,25 @@ export default function RoutesPage() {
         />
 
         <div>
-          {isLoading && <p className="text-alpine-500">Nalaganje...</p>}
+          {isLoading && <p className="text-white/80">Nalaganje...</p>}
 
           {error && (
-            <p className="rounded-md bg-red-50 px-4 py-3 text-red-700">
+            <p className="rounded-lg bg-red-50 px-4 py-3 text-red-700">
               Napaka pri nalaganju podatkov: {error}
             </p>
           )}
 
           {!isLoading && !error && (
             <>
-              <div className="flex items-center justify-between rounded-lg border border-alpine-100 bg-white px-4 py-3 shadow-sm">
-                <span className="font-medium text-alpine-800">Rezultati iskanja</span>
-                <span className="rounded-full border border-green-200 bg-green-50 px-3 py-1 text-sm font-semibold text-green-700">
+              <div className="flex items-center justify-between rounded-2xl border border-white/60 bg-white/85 px-4 py-3 shadow-glass backdrop-blur-md">
+                <span className="font-semibold text-ink">Rezultati iskanja</span>
+                <span className="rounded-full border border-mist bg-mist px-3 py-1 text-sm font-semibold text-ink">
                   {page.total} rezultatov
                 </span>
               </div>
 
               {page.items.length === 0 ? (
-                <p className="mt-6 text-alpine-500">
+                <p className="mt-6 rounded-2xl border border-white/60 bg-white/85 px-4 py-8 text-center text-ink/60 shadow-glass backdrop-blur-md">
                   Ni najdenih poti za izbrane kriterije.
                 </p>
               ) : (
@@ -126,22 +119,20 @@ export default function RoutesPage() {
               )}
 
               <div className="mt-6 flex items-center justify-center gap-3">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   disabled={offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                  className="rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50 disabled:opacity-40"
                 >
                   ← Prejšnja
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
                   disabled={offset + PAGE_SIZE >= page.total}
                   onClick={() => setOffset(offset + PAGE_SIZE)}
-                  className="rounded-md border border-alpine-100 bg-white px-3 py-1.5 text-sm font-medium text-alpine-600 shadow-sm hover:bg-alpine-50 disabled:opacity-40"
                 >
                   Naslednja →
-                </button>
+                </Button>
               </div>
             </>
           )}

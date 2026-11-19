@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Heart } from "lucide-react";
 
 import { fetchText } from "../api/client.js";
-import { getRoute } from "../api/routes.js";
+import {
+  deleteRoute,
+  getRoute,
+  likeRoute,
+  listLikedRoutes,
+  unlikeRoute,
+  verifyRoute,
+} from "../api/routes.js";
 import { ROUTE_TYPE_LABELS, routeDifficulty } from "../constants/routes.js";
 import RouteImageGallery from "../components/RouteImageGallery.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 function Stat({ label, value }) {
   if (value === null || value === undefined || value === "") return null;
@@ -20,6 +29,8 @@ function Stat({ label, value }) {
 
 export default function RouteDetailPage() {
   const { routeId } = useParams();
+  const { user, token } = useAuth();
+  const navigate = useNavigate();
 
   const [route, setRoute] = useState(null);
   const [error, setError] = useState("");
@@ -27,15 +38,35 @@ export default function RouteDetailPage() {
 
   const [fullDescription, setFullDescription] = useState("");
   const [isDescriptionLoading, setIsDescriptionLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
+  const [isLiked, setIsLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [isTogglingLike, setIsTogglingLike] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
     setError("");
     getRoute(routeId)
-      .then(setRoute)
+      .then((data) => {
+        setRoute(data);
+        setLikeCount(data.like_count || 0);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setIsLoading(false));
   }, [routeId]);
+
+  useEffect(() => {
+    if (!user) {
+      setIsLiked(false);
+      return;
+    }
+    listLikedRoutes(token)
+      .then((liked) => setIsLiked(liked.some((r) => r.id === routeId)))
+      .catch(() => setIsLiked(false));
+  }, [user, token, routeId]);
 
   useEffect(() => {
     if (!route?.route_description_url) return;
@@ -69,6 +100,60 @@ export default function RouteDetailPage() {
 
   if (!route) return null;
 
+  const isOwner = user && user.id === route.created_by;
+  const isAdmin = user && user.role === "admin";
+  const canEdit = isOwner || isAdmin;
+  const canDelete = isAdmin || (isOwner && !route.verified);
+  const canConfirm = isAdmin && !route.verified;
+
+  async function handleToggleLike() {
+    if (!user || isTogglingLike) return;
+    setIsTogglingLike(true);
+    try {
+      if (isLiked) {
+        await unlikeRoute(route.id, token);
+        setIsLiked(false);
+        setLikeCount((c) => Math.max(0, c - 1));
+      } else {
+        await likeRoute(route.id, token);
+        setIsLiked(true);
+        setLikeCount((c) => c + 1);
+      }
+    } catch {
+      // Tiho prezremo - stanje všečka ni kritično za delovanje strani.
+    } finally {
+      setIsTogglingLike(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Si prepričan, da želiš izbrisati pot "${route.name}"? Tega ni mogoče razveljaviti.`)) {
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteRoute(route.id, token);
+      navigate(`/mountains/${route.mountain_id}`);
+    } catch (err) {
+      setDeleteError(err.message || "Brisanje ni uspelo.");
+      setIsDeleting(false);
+    }
+  }
+
+  async function handleVerify() {
+    setIsVerifying(true);
+    setVerifyError("");
+    try {
+      const updated = await verifyRoute(route.id, token);
+      setRoute(updated);
+    } catch (err) {
+      setVerifyError(err.message || "Potrditev ni uspela.");
+    } finally {
+      setIsVerifying(false);
+    }
+  }
+
   const difficulty = routeDifficulty(route);
   const isSkiRoute = route.route_type === "ski_mountainering";
   const mandatoryEquipment = route.equipment.filter((e) => e.is_mandatory);
@@ -91,15 +176,77 @@ export default function RouteDetailPage() {
       <div className="mt-4 rounded-xl bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h1 className="text-3xl font-extrabold tracking-tight text-alpine-900">{route.name}</h1>
-        <span className="shrink-0 rounded-full bg-alpine-100 px-3 py-1 text-sm font-medium text-alpine-700">
-          {ROUTE_TYPE_LABELS[route.route_type] || route.route_type}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full bg-alpine-100 px-3 py-1 text-sm font-medium text-alpine-700">
+            {ROUTE_TYPE_LABELS[route.route_type] || route.route_type}
+          </span>
+          <button
+            type="button"
+            onClick={handleToggleLike}
+            disabled={!user || isTogglingLike}
+            title={user ? (isLiked ? "Odstrani iz priljubljenih" : "Dodaj med priljubljene") : "Prijavi se za všečkanje"}
+            className="flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1 text-sm font-medium text-ink transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Heart
+              size={16}
+              strokeWidth={1.75}
+              className={isLiked ? "fill-red-500 text-red-500" : "text-ink/50"}
+            />
+            {likeCount}
+          </button>
+        </div>
       </div>
 
-      {route.requires_winter_gear && (
-        <p className="mt-2 inline-block rounded-md bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
-          Zahteva zimsko opremo
-        </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {route.requires_winter_gear && (
+          <p className="inline-block rounded-md bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
+            Zahteva zimsko opremo
+          </p>
+        )}
+        {!route.verified && (canEdit || canConfirm) && (
+          <p className="inline-block rounded-md bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
+            Čaka na potrditev
+          </p>
+        )}
+      </div>
+
+      {(canEdit || canDelete || canConfirm) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {canConfirm && (
+            <button
+              type="button"
+              onClick={handleVerify}
+              disabled={isVerifying}
+              className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-700 disabled:opacity-60"
+            >
+              {isVerifying ? "Potrjevanje..." : "Potrdi pot"}
+            </button>
+          )}
+          {canEdit && (
+            <Link
+              to={`/routes/${route.id}/edit`}
+              className="rounded-md border border-alpine-200 px-3 py-1.5 text-sm font-medium text-alpine-700 hover:bg-alpine-50"
+            >
+              Uredi pot
+            </Link>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+            >
+              {isDeleting ? "Brisanje..." : "Izbriši pot"}
+            </button>
+          )}
+        </div>
+      )}
+      {deleteError && (
+        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{deleteError}</p>
+      )}
+      {verifyError && (
+        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{verifyError}</p>
       )}
 
       <RouteImageGallery images={route.images} altFallback={route.name} />
