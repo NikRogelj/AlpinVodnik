@@ -531,10 +531,24 @@ def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
 
 
 def _save_route_description(route_id: str, description: str) -> str:
-    """Zapiše besedilo opisa na disk in vrne javno dosegljiv URL do njega."""
+    """
+    Zapiše besedilo opisa na disk in vrne javno dosegljiv URL do njega. Ime
+    datoteke je ob vsakem shranjevanju edinstveno (enak razlog kot pri slikah -
+    glej _save_image_file) - sicer se URL ob urejanju ne bi spremenil in bi
+    brskalnik/odjemalec lahko prikazal staro, predpomnjeno vsebino.
+    """
     ROUTE_DESCRIPTIONS_DIR.mkdir(parents=True, exist_ok=True)
-    (ROUTE_DESCRIPTIONS_DIR / f"{route_id}.txt").write_text(description, encoding="utf-8")
-    return f"{settings.MEDIA_BASE_URL}/routes/{route_id}.txt"
+    filename = f"{route_id}-{uuid.uuid4().hex[:8]}.txt"
+    (ROUTE_DESCRIPTIONS_DIR / filename).write_text(description, encoding="utf-8")
+    return f"{settings.MEDIA_BASE_URL}/routes/{filename}"
+
+
+def _delete_route_description_file(route_description_url: str | None) -> None:
+    """Izbriše staro datoteko opisa smeri, glede na njen URL (če obstaja)."""
+    if not route_description_url:
+        return
+    path = ROUTE_DESCRIPTIONS_DIR / Path(route_description_url).name
+    path.unlink(missing_ok=True)
 
 
 def _replace_route_equipment(
@@ -601,11 +615,12 @@ def update_route(
 ) -> tuple[Route, list[RouteEquipment], list[RouteImage]]:
     """
     Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
-    vlogo admin (ureja katerokoli smer). Besedilo opisa se prepiše v isto
-    datoteko (route_description_url ostane enak, saj je route_id nespremenjen).
-    Oprema (data.equipment) se v celoti zamenja s podanim seznamom; slike
-    (route_images) te operacije ne spremeni, le vrne trenutno stanje. Ob kakrnsikoli
-    spremembi se verified nastavi nazaj na false, saj je smer spremenjena in jo je potrebno ponovno preveriti
+    vlogo admin (ureja katerokoli smer). Besedilo opisa se zapiše v novo
+    datoteko (route_description_url se spremeni, stara datoteka se izbriše -
+    glej _save_route_description). Oprema (data.equipment) se v celoti zamenja
+    s podanim seznamom; slike (route_images) te operacije ne spremeni, le vrne
+    trenutno stanje. Ob kakrnsikoli spremembi se verified nastavi nazaj na
+    false, saj je smer spremenjena in jo je potrebno ponovno preveriti
     """
     route = db.get(Route, route_id)
     if route is None:
@@ -617,6 +632,7 @@ def update_route(
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
     fields = data.model_dump(exclude={"description", "equipment"})
+    old_description_url = route.route_description_url
     route.route_description_url = _save_route_description(route_id, data.description)
 
     for key, value in fields.items():
@@ -629,6 +645,8 @@ def update_route(
     db.refresh(route)
     for item in equipment:
         db.refresh(item)
+
+    _delete_route_description_file(old_description_url)
 
     images = list(
         db.execute(
