@@ -52,7 +52,7 @@ def delete_mountain(
     _: User = Depends(require_role("admin")),
 ):
     """
-    Izbriše goro. Dovoljeno samo adminu. POZOR: zaradi ON DELETE CASCADE na
-    routes.mountain_id se ob tem izbrišejo tudi VSE smeri na tej gori.
+    Izbriše goro. Dovoljeno samo adminu, in samo če na gori ni nobene smeri
+    (sicer 409 - najprej je treba smeri odstraniti ali premakniti).
     """
     mountains_service.delete_mountain(db, mountain_id)
