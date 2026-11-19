@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from src.auth import require_role
@@ -43,6 +43,17 @@ def update_mountain(
 ):
     """Posodobi goro (polna zamenjava polj). Dovoljeno samo adminu."""
     return mountains_service.update_mountain(db, mountain_id, data)
+
+
+@router.put("/{mountain_id}/image", response_model=MountainOut)
+def set_mountain_image(
+    mountain_id: str,
+    file: UploadFile = File(..., description="Slika gore (JPEG/PNG/WEBP)"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_role("admin")),
+):
+    """Nastavi ali zamenja sliko gore. Dovoljeno samo adminu."""
+    return mountains_service.set_mountain_image(db, mountain_id, file)
 
 
 @router.delete("/{mountain_id}", status_code=status.HTTP_204_NO_CONTENT)
