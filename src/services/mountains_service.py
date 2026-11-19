@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from src.models import Mountain
+from src.models import Mountain, Route
 from src.schemas import MountainCreate, MountainUpdate
 
 
@@ -48,13 +48,22 @@ def update_mountain(db: Session, mountain_id: str, data: MountainUpdate) -> Moun
 
 def delete_mountain(db: Session, mountain_id: str) -> None:
     """
-    Izbriše goro. POZOR: routes.mountain_id ima ON DELETE CASCADE, zato se ob
-    brisanju gore izbrišejo tudi vse smeri na tej gori (in posledično njihova
-    oprema/slike/poročila/priljubljene, prav tako preko CASCADE).
+    Izbriše goro. Dovoljeno samo, če na njej ni nobene smeri (preprečuje
+    nenamerno verižno brisanje smeri preko ON DELETE CASCADE na
+    routes.mountain_id) - najprej je treba odstraniti/premakniti vse smeri.
     """
     mountain = db.get(Mountain, mountain_id)
     if mountain is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Gora ne obstaja.")
+
+    has_routes = db.scalar(
+        select(Route.id).where(Route.mountain_id == mountain_id).limit(1)
+    )
+    if has_routes is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Gore ni mogoče izbrisati, dokler ima nanjo vezane smeri.",
+        )
 
     db.delete(mountain)
     db.commit()

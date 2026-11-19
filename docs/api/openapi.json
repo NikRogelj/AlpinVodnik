@@ -177,7 +177,7 @@
                     "mountains"
                 ],
                 "summary": "Delete Mountain",
-                "description": "Izbriše goro. Dovoljeno samo adminu. POZOR: zaradi ON DELETE CASCADE na\nroutes.mountain_id se ob tem izbrišejo tudi VSE smeri na tej gori.",
+                "description": "Izbriše goro. Dovoljeno samo adminu, in samo če na gori ni nobene smeri\n(sicer 409 - najprej je treba smeri odstraniti ali premakniti).",
                 "operationId": "delete_mountain_mountains__mountain_id__delete",
                 "security": [
                     {
