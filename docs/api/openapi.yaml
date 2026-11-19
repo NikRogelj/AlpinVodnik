@@ -627,6 +627,25 @@ paths:
                 title: Response Get My Routes Routes Mine Get
       security:
       - OAuth2PasswordBearer: []
+  /routes/liked:
+    get:
+      tags:
+      - routes
+      summary: Get Liked Routes
+      description: Seznam vseh smeri, ki jih je prijavljeni uporabnik dodal med priljubljene.
+      operationId: get_liked_routes_routes_liked_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RouteOut'
+                type: array
+                title: Response Get Liked Routes Routes Liked Get
+      security:
+      - OAuth2PasswordBearer: []
   /routes/{route_id}:
     get:
       tags:
@@ -744,6 +763,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RouteDetailOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /routes/{route_id}/like:
+    post:
+      tags:
+      - routes
+      summary: Like Route
+      description: Doda smer med priljubljene prijavljenega uporabnika.
+      operationId: like_route_routes__route_id__like_post
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: route_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Route Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - routes
+      summary: Unlike Route
+      description: Odstrani smer iz priljubljenih prijavljenega uporabnika.
+      operationId: unlike_route_routes__route_id__like_delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: route_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Route Id
+      responses:
+        '204':
+          description: Successful Response
         '422':
           description: Validation Error
           content:
@@ -1250,6 +1318,10 @@ components:
             format: date-time
           - type: 'null'
           title: Created At
+        like_count:
+          type: integer
+          title: Like Count
+          default: 0
         verified:
           type: boolean
           title: Verified
@@ -1438,6 +1510,10 @@ components:
             format: date-time
           - type: 'null'
           title: Created At
+        like_count:
+          type: integer
+          title: Like Count
+          default: 0
       type: object
       required:
       - id

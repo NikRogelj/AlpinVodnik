@@ -103,12 +103,10 @@ CREATE TABLE condition_reports (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 9. Tabela priljubljenih in opravljenih vzponov
+-- 9. Tabela priljubljenih smeri (obstoj vrstice = smer je priljubljena)
 CREATE TABLE user_favorites (
     user_id VARCHAR(255) REFERENCES users(id) ON DELETE CASCADE,
     route_id VARCHAR(255) REFERENCES routes(id) ON DELETE CASCADE,
-    is_completed BOOLEAN DEFAULT FALSE,       -- FALSE = shranjeno za kasneje, TRUE = opravljeno
-    is_liked BOOLEAN default false,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, route_id)
 );

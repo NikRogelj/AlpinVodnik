@@ -156,6 +156,8 @@ class RouteOut(BaseModel):
     created_by: str | None = None
     created_at: datetime | None = None
 
+    like_count: int = 0  # izračunano iz user_favorites, ni nastavljivo preko RouteCreate/RouteUpdate
+
 
 class RouteDetailOut(RouteOut):
     verified: bool

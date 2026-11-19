@@ -180,8 +180,6 @@ class UserFavorite(Base):
     route_id: Mapped[str] = mapped_column(
         String(255), ForeignKey("routes.id", ondelete="CASCADE"), primary_key=True
     )
-    is_completed: Mapped[bool] = mapped_column(Boolean, server_default="false")
-    is_liked: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.current_timestamp()
     )

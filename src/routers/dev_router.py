@@ -93,6 +93,7 @@ def _route(
     ski_grade=None,
     requires_winter_gear=False,
     created_by=DEFAULT_CREATOR_ID,
+    verified=True,
 ):
     return {
         "id": id_,
@@ -106,6 +107,7 @@ def _route(
         "max_slope": max_slope,
         "ski_grade": ski_grade,
         "requires_winter_gear": requires_winter_gear,
+        "verified": verified,
         "route_elevation_gain_m": gain,
         "estimated_time_min": time_min,
         # Prej kazalo na neobstoječ https://example.com/smeri/..., zdaj na
