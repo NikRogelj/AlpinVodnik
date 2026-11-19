@@ -1,11 +1,26 @@
 import uuid
+from pathlib import Path
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from src.config import settings
 from src.models import Mountain, Route
 from src.schemas import MountainCreate, MountainUpdate
+
+# Slika gore se shrani na disk (static/images/mountains/) in pot do nje
+# (MEDIA_BASE_URL) v mountains.image_url - enak vzorec kot pri slikah smeri
+# (glej routes_service.py).
+STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
+MOUNTAIN_IMAGES_DIR = STATIC_DIR / "images" / "mountains"
+
+ALLOWED_IMAGE_CONTENT_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
 def get_all_mountains(db: Session):
@@ -23,7 +38,6 @@ def create_mountain(db: Session, data: MountainCreate) -> Mountain:
         name=data.name,
         elevation_m=data.elevation_m,
         mountain_group=data.mountain_group,
-        image_url=data.image_url,
     )
     db.add(mountain)
     db.commit()
@@ -39,8 +53,36 @@ def update_mountain(db: Session, mountain_id: str, data: MountainUpdate) -> Moun
     mountain.name = data.name
     mountain.elevation_m = data.elevation_m
     mountain.mountain_group = data.mountain_group
-    mountain.image_url = data.image_url
 
+    db.commit()
+    db.refresh(mountain)
+    return mountain
+
+
+def set_mountain_image(db: Session, mountain_id: str, file: UploadFile) -> Mountain:
+    """Nastavi ali zamenja sliko gore. Dovoljeno samo adminu (preveri router)."""
+    mountain = db.get(Mountain, mountain_id)
+    if mountain is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Gora ne obstaja.")
+
+    ext = ALLOWED_IMAGE_CONTENT_TYPES.get(file.content_type)
+    if ext is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Nepodprt tip slike '{file.content_type}'. Dovoljeno: JPEG, PNG, WEBP.",
+        )
+    contents = file.file.read()
+    if len(contents) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Slika je prevelika (največ 10 MB).",
+        )
+
+    MOUNTAIN_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"{mountain_id}{ext}"
+    (MOUNTAIN_IMAGES_DIR / filename).write_bytes(contents)
+
+    mountain.image_url = f"{settings.MEDIA_BASE_URL}/images/mountains/{filename}"
     db.commit()
     db.refresh(mountain)
     return mountain

@@ -27,10 +27,11 @@ class MountainOut(BaseModel):
 
 
 class MountainCreate(BaseModel):
+    # image_url ni tu - slika se naloži/zamenja izključno preko
+    # PUT /mountains/{mountain_id}/image (enako kot pri route_description_url/slikah smeri).
     name: str = Field(min_length=1)
     elevation_m: int = Field(ge=0)
     mountain_group: str | None = None
-    image_url: str | None = None
 
 
 class MountainUpdate(MountainCreate):

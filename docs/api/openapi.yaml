@@ -133,6 +133,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /mountains/{mountain_id}/image:
+    put:
+      tags:
+      - mountains
+      summary: Set Mountain Image
+      description: Nastavi ali zamenja sliko gore. Dovoljeno samo adminu.
+      operationId: set_mountain_image_mountains__mountain_id__image_put
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: mountain_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Mountain Id
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_set_mountain_image_mountains__mountain_id__image_put'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MountainOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /users/signup:
     post:
       tags:
@@ -1111,6 +1146,17 @@ components:
       - username
       - password
       title: Body_login_users_login_post
+    Body_set_mountain_image_mountains__mountain_id__image_put:
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          title: File
+          description: Slika gore (JPEG/PNG/WEBP)
+      type: object
+      required:
+      - file
+      title: Body_set_mountain_image_mountains__mountain_id__image_put
     Body_set_route_thumbnail_routes__route_id__images_thumbnail_put:
       properties:
         file:
@@ -1151,11 +1197,6 @@ components:
           - type: string
           - type: 'null'
           title: Mountain Group
-        image_url:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Image Url
       type: object
       required:
       - name
@@ -1209,11 +1250,6 @@ components:
           - type: string
           - type: 'null'
           title: Mountain Group
-        image_url:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Image Url
       type: object
       required:
       - name
