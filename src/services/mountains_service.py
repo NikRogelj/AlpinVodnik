@@ -59,6 +59,14 @@ def update_mountain(db: Session, mountain_id: str, data: MountainUpdate) -> Moun
     return mountain
 
 
+def _delete_image_file(image_url: str | None) -> None:
+    """Izbriše lokalno datoteko slike gore, glede na njen image_url (če obstaja)."""
+    if not image_url:
+        return
+    path = MOUNTAIN_IMAGES_DIR / Path(image_url).name
+    path.unlink(missing_ok=True)
+
+
 def set_mountain_image(db: Session, mountain_id: str, file: UploadFile) -> Mountain:
     """Nastavi ali zamenja sliko gore. Dovoljeno samo adminu (preveri router)."""
     mountain = db.get(Mountain, mountain_id)
@@ -78,13 +86,18 @@ def set_mountain_image(db: Session, mountain_id: str, file: UploadFile) -> Mount
             detail="Slika je prevelika (največ 10 MB).",
         )
 
+    # Ime datoteke mora biti ob vsakem uploadu edinstveno (ne samo {mountain_id}{ext}),
+    # sicer se image_url ne spremeni in brskalnik prikaže staro (predpomnjeno) sliko.
     MOUNTAIN_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
-    filename = f"{mountain_id}{ext}"
+    filename = f"{mountain_id}-{uuid.uuid4().hex[:8]}{ext}"
     (MOUNTAIN_IMAGES_DIR / filename).write_bytes(contents)
 
+    old_image_url = mountain.image_url
     mountain.image_url = f"{settings.MEDIA_BASE_URL}/images/mountains/{filename}"
     db.commit()
     db.refresh(mountain)
+
+    _delete_image_file(old_image_url)
     return mountain
 
 

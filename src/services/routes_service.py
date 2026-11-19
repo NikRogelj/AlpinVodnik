@@ -690,10 +690,21 @@ def _save_image_file(route_id: str, order_number: int, file: UploadFile) -> str:
             detail="Slika je prevelika (največ 10 MB).",
         )
 
+    # Ime datoteke mora biti ob vsakem uploadu edinstveno - sicer se pri zamenjavi
+    # naslovne slike (isti route_id + order_number = 0) image_url ne spremeni in
+    # brskalnik prikaže staro (predpomnjeno) sliko, čeprav je na disku že nova.
     ROUTE_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
-    filename = f"{route_id}-{order_number}{ext}"
+    filename = f"{route_id}-{order_number}-{uuid.uuid4().hex[:8]}{ext}"
     (ROUTE_IMAGES_DIR / filename).write_bytes(contents)
     return f"{settings.MEDIA_BASE_URL}/images/routes/{filename}"
+
+
+def _delete_route_image_file(image_url: str | None) -> None:
+    """Izbriše lokalno datoteko slike smeri, glede na njen image_url (če obstaja)."""
+    if not image_url:
+        return
+    path = ROUTE_IMAGES_DIR / Path(image_url).name
+    path.unlink(missing_ok=True)
 
 
 def add_route_images(
@@ -780,10 +791,12 @@ def set_route_thumbnail(
         )
     ).scalar_one_or_none()
     if existing is not None:
+        old_image_url = existing.image_url
         existing.image_url = image_url
         existing.caption = caption
         db.commit()
         db.refresh(existing)
+        _delete_route_image_file(old_image_url)
         return existing
 
     image = RouteImage(
