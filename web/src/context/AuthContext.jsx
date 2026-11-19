@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  const value = { token, user, isLoading, login, signup, logout };
+  const value = { token, user, isLoading, login, signup, logout, updateUser: setUser };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,23 +1,38 @@
 import {
+  ArrowUpDown,
+  ArrowUpRight,
+  Clock,
+  Gauge,
+  MapPin,
+  Mountain,
+  Ruler,
+  Search,
+  Snowflake,
+  TrendingUp,
+} from "lucide-react";
+
+import {
   GRADE_SCALES_BY_TYPE,
   ROUTE_TYPE_LABELS,
   ROUTE_TYPES,
   SORT_OPTIONS,
 } from "../constants/routes.js";
+import Button from "./ui/Button.jsx";
 
-function Field({ label, children }) {
+function Field({ label, icon: Icon, children }) {
   return (
     <div>
-      <label className="block text-xs font-medium uppercase tracking-wide text-alpine-400">
+      <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink/60">
+        {Icon && <Icon size={14} strokeWidth={1.75} />}
         {label}
       </label>
-      <div className="mt-1">{children}</div>
+      <div className="mt-1.5">{children}</div>
     </div>
   );
 }
 
 const inputClass =
-  "w-full rounded-md border border-alpine-200 px-2 py-1.5 text-sm focus:border-alpine-500 focus:outline-none";
+  "w-full rounded-lg border border-ink/15 bg-white px-2.5 py-2 text-sm text-ink transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
 function RangeInputs({ fromValue, toValue, onFromChange, onToChange, type = "number", step }) {
   return (
@@ -30,7 +45,7 @@ function RangeInputs({ fromValue, toValue, onFromChange, onToChange, type = "num
         placeholder="od"
         className={inputClass}
       />
-      <span className="text-alpine-300">–</span>
+      <span className="text-ink/30">–</span>
       <input
         type={type}
         step={step}
@@ -54,7 +69,7 @@ function GradeRangeSelect({ scale, fromValue, toValue, onFromChange, onToChange 
           </option>
         ))}
       </select>
-      <span className="text-alpine-300">–</span>
+      <span className="text-ink/30">–</span>
       <select value={toValue} onChange={(e) => onToChange(e.target.value)} className={inputClass}>
         <option value="">do</option>
         {scale.map((grade) => (
@@ -86,9 +101,9 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         e.preventDefault();
         onSubmit();
       }}
-      className="space-y-5 rounded-lg border border-alpine-100 bg-white p-4 shadow-sm"
+      className="space-y-5 rounded-2xl border border-white/60 bg-white/85 p-5 shadow-glass backdrop-blur-md"
     >
-      <Field label="Iskanje">
+      <Field label="Išči poti" icon={Search}>
         <input
           type="text"
           value={filters.q}
@@ -98,15 +113,15 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Vrsta smeri">
-        <div className="space-y-1">
+      <Field label="Vrsta smeri" icon={Mountain}>
+        <div className="space-y-1.5">
           {ROUTE_TYPES.map((type) => (
-            <label key={type} className="flex items-center gap-2 text-sm text-alpine-700">
+            <label key={type} className="flex items-center gap-2 text-sm text-ink/80">
               <input
                 type="checkbox"
                 checked={filters.route_types.includes(type)}
                 onChange={() => toggleRouteType(type)}
-                className="rounded border-alpine-300"
+                className="rounded border-ink/20 accent-accent"
               />
               {ROUTE_TYPE_LABELS[type]}
             </label>
@@ -114,7 +129,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         </div>
       </Field>
 
-      <Field label="Gorska skupina">
+      <Field label="Gorska skupina" icon={MapPin}>
         <input
           type="text"
           value={filters.mountain_group}
@@ -124,7 +139,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Zimska oprema">
+      <Field label="Zimska oprema" icon={Snowflake}>
         <select
           value={filters.requires_winter_gear}
           onChange={(e) => set("requires_winter_gear", e.target.value)}
@@ -136,7 +151,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         </select>
       </Field>
 
-      <Field label="Višinska razlika smeri [m]">
+      <Field label="Višinska razlika smeri [m]" icon={TrendingUp}>
         <RangeInputs
           fromValue={filters.gain_from}
           toValue={filters.gain_to}
@@ -145,7 +160,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Čas smeri [min]">
+      <Field label="Čas smeri [min]" icon={Clock}>
         <RangeInputs
           fromValue={filters.time_from}
           toValue={filters.time_to}
@@ -154,7 +169,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Višinska razlika dostopa [m]">
+      <Field label="Višinska razlika dostopa [m]" icon={TrendingUp}>
         <RangeInputs
           fromValue={filters.approach_gain_from}
           toValue={filters.approach_gain_to}
@@ -163,7 +178,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Čas dostopa [min]">
+      <Field label="Čas dostopa [min]" icon={Clock}>
         <RangeInputs
           fromValue={filters.approach_time_from}
           toValue={filters.approach_time_to}
@@ -172,7 +187,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Dolžina dostopa [km]">
+      <Field label="Dolžina dostopa [km]" icon={Ruler}>
         <RangeInputs
           fromValue={filters.approach_length_from}
           toValue={filters.approach_length_to}
@@ -183,7 +198,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
       </Field>
 
       {Object.entries(GRADE_SCALES_BY_TYPE).map(([type, { scale, label, fromKey, toKey }]) => (
-        <Field key={type} label={label}>
+        <Field key={type} label={label} icon={Gauge}>
           <GradeRangeSelect
             scale={scale}
             fromValue={filters[fromKey]}
@@ -194,7 +209,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         </Field>
       ))}
 
-      <Field label="Povprečni naklon [°] (turno smučanje)">
+      <Field label="Povprečni naklon [°] (turno smučanje)" icon={ArrowUpRight}>
         <RangeInputs
           fromValue={filters.avg_slope_from}
           toValue={filters.avg_slope_to}
@@ -203,7 +218,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Maksimalni naklon [°] (turno smučanje)">
+      <Field label="Maksimalni naklon [°] (turno smučanje)" icon={ArrowUpRight}>
         <RangeInputs
           fromValue={filters.max_slope_from}
           toValue={filters.max_slope_to}
@@ -212,7 +227,7 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
         />
       </Field>
 
-      <Field label="Razvrsti po">
+      <Field label="Razvrsti po" icon={ArrowUpDown}>
         <div className="flex items-center gap-2">
           <select
             value={filters.sort_by}
@@ -237,19 +252,12 @@ export default function RouteFilters({ filters, onChange, onSubmit, onReset }) {
       </Field>
 
       <div className="flex gap-2 pt-2">
-        <button
-          type="submit"
-          className="flex-1 rounded-md bg-alpine-700 px-4 py-2 text-sm font-medium text-white hover:bg-alpine-600"
-        >
-          Uporabi filtre
-        </button>
-        <button
-          type="button"
-          onClick={onReset}
-          className="rounded-md border border-alpine-200 px-4 py-2 text-sm font-medium text-alpine-600 hover:bg-alpine-50"
-        >
+        <Button type="submit" variant="dark" className="flex-1">
+          Išči poti
+        </Button>
+        <Button type="button" variant="secondary" onClick={onReset}>
           Počisti
-        </button>
+        </Button>
       </div>
     </form>
   );
