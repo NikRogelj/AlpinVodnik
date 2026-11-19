@@ -25,6 +25,18 @@ class MountainOut(BaseModel):
     image_url: str | None = None
     created_at: datetime | None = None
 
+
+class MountainCreate(BaseModel):
+    name: str = Field(min_length=1)
+    elevation_m: int = Field(ge=0)
+    mountain_group: str | None = None
+    image_url: str | None = None
+
+
+class MountainUpdate(MountainCreate):
+    pass
+
+
 class UserRole(str, enum.Enum):
     uporabnik = "uporabnik"
     admin = "admin"

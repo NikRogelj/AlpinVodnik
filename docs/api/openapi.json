@@ -28,6 +28,51 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Create Mountain",
+                "description": "Doda novo goro. Dovoljeno samo adminu.",
+                "operationId": "create_mountain_mountains_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MountainCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
             }
         },
         "/mountains/{mountain_id}": {
@@ -58,6 +103,101 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Update Mountain",
+                "description": "Posodobi goro (polna zamenjava polj). Dovoljeno samo adminu.",
+                "operationId": "update_mountain_mountains__mountain_id__put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MountainUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Delete Mountain",
+                "description": "Izbriše goro. Dovoljeno samo adminu. POZOR: zaradi ON DELETE CASCADE na\nroutes.mountain_id se ob tem izbrišejo tudi VSE smeri na tej gori.",
+                "operationId": "delete_mountain_mountains__mountain_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
                     },
                     "422": {
                         "description": "Validation Error",
@@ -1705,6 +1845,48 @@
                 "type": "object",
                 "title": "HTTPValidationError"
             },
+            "MountainCreate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "elevation_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Elevation M"
+                    },
+                    "mountain_group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mountain Group"
+                    },
+                    "image_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Image Url"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "elevation_m"
+                ],
+                "title": "MountainCreate"
+            },
             "MountainOut": {
                 "properties": {
                     "id": {
@@ -1761,6 +1943,48 @@
                     "elevation_m"
                 ],
                 "title": "MountainOut"
+            },
+            "MountainUpdate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "elevation_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Elevation M"
+                    },
+                    "mountain_group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mountain Group"
+                    },
+                    "image_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Image Url"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "elevation_m"
+                ],
+                "title": "MountainUpdate"
             },
             "PasswordUpdate": {
                 "properties": {
