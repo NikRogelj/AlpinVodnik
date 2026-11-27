@@ -8,6 +8,7 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -126,6 +127,8 @@ class Route(Base):
             "AND avarge_slope IS NOT NULL AND max_slope IS NOT NULL)",
             name="chk_season_grades",
         ),
+        Index("idx_routes_mountain", "mountain_id"),
+        Index("idx_routes_created_by", "created_by"),
     )
 
 
@@ -143,6 +146,10 @@ class RouteImage(Base):
         DateTime(timezone=True), server_default=func.current_timestamp()
     )
 
+    __table_args__ = (
+        Index("idx_route_images_route_order", "route_id", "order_number"),
+    )
+
 
 class RouteEquipment(Base):
     __tablename__ = "route_equipment"
@@ -153,6 +160,8 @@ class RouteEquipment(Base):
     )
     equipment_name: Mapped[str] = mapped_column(String(100), nullable=False)
     is_mandatory: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+    __table_args__ = (Index("idx_route_equipment_route", "route_id"),)
 
 
 class ConditionReport(Base):
@@ -170,6 +179,11 @@ class ConditionReport(Base):
         DateTime(timezone=True), server_default=func.current_timestamp()
     )
 
+    __table_args__ = (
+        Index("idx_condition_reports_route", "route_id", "created_at"),
+        Index("idx_condition_reports_user", "user_id"),
+    )
+
 
 class UserFavorite(Base):
     __tablename__ = "user_favorites"
@@ -183,3 +197,5 @@ class UserFavorite(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.current_timestamp()
     )
+
+    __table_args__ = (Index("idx_user_favorites_route", "route_id"),)

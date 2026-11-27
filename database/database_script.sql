@@ -1,3 +1,8 @@
+-- Superseded by Alembic migrations (see alembic/versions/ and README.md ->
+-- "Database schema (migrations)"). Kept only as a historical reference for
+-- the original schema design; do not run this against a database managed
+-- by Alembic, it does not update alembic_version and will drift from it.
+
 DROP DATABASE IF EXISTS projekt_center_db;
 CREATE DATABASE projekt_center_db;
 

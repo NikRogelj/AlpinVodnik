@@ -61,6 +61,22 @@ Describe which environment variables / user secrets are needed and how to set th
 # e.g. docker compose up
 ```
 
+### Database schema (migrations)
+The schema is managed with [Alembic](https://alembic.sqlalchemy.org/) migrations (`alembic/versions/`), not by running `database/database_script.sql` by hand — that file is kept only as a historical reference for the original design and is no longer the source of truth.
+
+```bash
+# 1. create an empty database (name/credentials from DATABASE_URL in .env), e.g.:
+createdb projekt_center_db
+# 2. apply all migrations:
+alembic upgrade head
+```
+
+To add a new migration after changing `src/models.py`:
+```bash
+alembic revision --autogenerate -m "describe the change"
+```
+Always read the generated `upgrade()`/`downgrade()` before committing — autogenerate does not emit a `DROP TYPE` for PostgreSQL `Enum` columns, so a migration that drops an enum-backed table needs an explicit `sa.Enum(name=...).drop(op.get_bind(), checkfirst=True)` in `downgrade()` (see `alembic/versions/5337686b466e_initial_schema.py` for an example), otherwise re-running `upgrade head` after a `downgrade` fails with "type already exists".
+
 ### Dev seed data
 With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, routes, equipment, route images, route descriptions). The generated image files and description pages aren't committed — generate them once (or after cloning) with:
 ```bash
