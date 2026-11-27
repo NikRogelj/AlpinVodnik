@@ -27,7 +27,10 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Project Center API", lifespan=lifespan)
 
 # Statične datoteke (slike smeri ipd.). Pot do njih sestavimo iz MEDIA_BASE_URL.
+# static/images in static/routes sta v .gitignore (generirana vsebina), zato na
+# svežem checkoutu (npr. v CI) mapa še ne obstaja - StaticFiles bi sicer padel.
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 # Frontend (Vite dev strežnik) teče na drugem portu, zato brskalnik klice šteje
 # za cross-origin in jih brez tega blokira. Dovoljeni izvori se berejo iz

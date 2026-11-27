@@ -2,6 +2,9 @@ openapi: 3.1.0
 info:
   title: Project Center API
   version: 0.1.0
+servers:
+- url: http://localhost:8000
+  description: Lokalni razvojni strežnik
 paths:
   /mountains:
     get:
@@ -19,6 +22,7 @@ paths:
                   $ref: '#/components/schemas/MountainOut'
                 type: array
                 title: Response List Mountains Mountains Get
+      security: []
     post:
       tags:
       - mountains
@@ -72,6 +76,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
     put:
       tags:
       - mountains
@@ -193,6 +198,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
   /users/login:
     post:
       tags:
@@ -218,6 +224,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
   /users/me:
     get:
       tags:
@@ -683,6 +690,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
     post:
       tags:
       - routes
@@ -796,6 +804,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
     put:
       tags:
       - routes
@@ -1048,6 +1057,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+      security: []
   /dev/seed/all:
     post:
       tags:
@@ -1064,6 +1074,7 @@ paths:
           content:
             application/json:
               schema: {}
+      security: []
     delete:
       tags:
       - dev (začasno)
@@ -1078,6 +1089,7 @@ paths:
           content:
             application/json:
               schema: {}
+      security: []
   /health:
     get:
       tags:
@@ -1091,6 +1103,7 @@ paths:
           content:
             application/json:
               schema: {}
+      security: []
 components:
   schemas:
     Body_add_route_images_routes__route_id__images_post:
