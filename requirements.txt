@@ -9,3 +9,5 @@ bcrypt==4.1.3
 PyJWT==2.8.0
 python-multipart==0.0.9
 Pillow>=10.0  # generiranje začasnih placeholder slik (scripts/generate_dev_route_images.py)
+pytest>=8.0
+httpx2>=2.16  # potreben za fastapi.testclient.TestClient (httpx je zastarel za ta namen)

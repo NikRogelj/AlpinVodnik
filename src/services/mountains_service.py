@@ -76,13 +76,13 @@ def set_mountain_image(db: Session, mountain_id: str, file: UploadFile) -> Mount
     ext = ALLOWED_IMAGE_CONTENT_TYPES.get(file.content_type)
     if ext is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Nepodprt tip slike '{file.content_type}'. Dovoljeno: JPEG, PNG, WEBP.",
         )
     contents = file.file.read()
     if len(contents) > MAX_IMAGE_SIZE_BYTES:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Slika je prevelika (največ 10 MB).",
         )
 
