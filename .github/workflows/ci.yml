@@ -8,38 +8,39 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: projekt_center_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres:admin@localhost:5432/projekt_center_test
+      SECRET_KEY: ci-test-secret-key
+      CORS_ORIGINS: http://localhost
+      ENV: test
+      MEDIA_BASE_URL: http://localhost:8000/static
     steps:
       - uses: actions/checkout@v4
 
-      # Week 1: add your own check here (see challenge C4).
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
 
-      # Week 2+: set up your runtime and build. Uncomment and adapt ONE of these:
-      #
-      # .NET
-      # - uses: actions/setup-dotnet@v4
-      #   with: { dotnet-version: "10.0.x" }
-      # - run: dotnet build --configuration Release
-      # - run: dotnet test --configuration Release --no-build
-      #
-      # Node / TypeScript
-      # - uses: actions/setup-node@v4
-      #   with: { node-version: "22", cache: npm }
-      # - run: npm ci
-      # - run: npm test
-      #
-      # Python
-      # - uses: actions/setup-python@v5
-      #   with: { python-version: "3.13", cache: pip }
-      # - run: pip install -r requirements.txt
-      # - run: pytest
-      #
-      # Java (Maven)
-      # - uses: actions/setup-java@v4
-      #   with: { distribution: temurin, java-version: "21", cache: maven }
-      # - run: mvn -B verify
+      - run: pip install -r requirements.txt
 
-      - name: Placeholder
-        run: echo "CI is set up. Replace this step with your build and tests."
+      - name: Apply Alembic migrations (schema built from scratch)
+        run: alembic upgrade head
+
+      - name: Run tests
+        run: pytest -v
 
   openapi-lint:
     runs-on: ubuntu-latest

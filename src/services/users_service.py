@@ -120,7 +120,7 @@ def update_profile(
 
     if username is None and email is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Podaj vsaj eno polje za posodobitev (username ali email).",
         )
 

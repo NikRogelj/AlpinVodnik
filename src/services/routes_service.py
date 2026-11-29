@@ -437,7 +437,7 @@ def _require_grade_value(field_name: str, value: str, scale: list[str], lower: b
         _grade_index(value, scale, lower)
     except InvalidFilter:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Neveljavna vrednost za {field_name}: '{value}'. Dovoljene: {', '.join(scale)}.",
         )
 
@@ -447,13 +447,13 @@ def _require_slope_value(field_name: str, value: str) -> None:
     match = _SLOPE_PATTERN.match(value.strip())
     if not match:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Neveljavna vrednost za {field_name}: '{value}'. Pričakovano npr. '25°'.",
         )
     degrees = float(value.strip().rstrip("°"))
     if not (0 <= degrees <= 90):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"{field_name} mora biti med 0° in 90° (dobljeno '{value}').",
         )
 
@@ -513,7 +513,7 @@ def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
     missing = [f for f in required if not getattr(data, f)]
     if missing:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Za {label} so obvezni: {', '.join(missing)}.",
         )
     for field_name in required:
@@ -522,7 +522,7 @@ def _require_route_grades(data: RouteCreate | RouteUpdate) -> None:
     irrelevant = [f for f in _ALL_GRADE_FIELDS if f not in required and getattr(data, f)]
     if irrelevant:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=(
                 f"Za {label} ne smeš vnesti: {', '.join(irrelevant)} "
                 "(ocene drugih vrst smeri morajo ostati prazne)."
@@ -698,13 +698,13 @@ def _save_image_file(route_id: str, order_number: int, file: UploadFile) -> str:
     ext = ALLOWED_IMAGE_CONTENT_TYPES.get(file.content_type)
     if ext is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Nepodprt tip slike '{file.content_type}'. Dovoljeno: JPEG, PNG, WEBP.",
         )
     contents = file.file.read()
     if len(contents) > MAX_IMAGE_SIZE_BYTES:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Slika je prevelika (največ 10 MB).",
         )
 
@@ -744,7 +744,7 @@ def add_route_images(
 
     if not files:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Priloži vsaj eno sliko.",
         )
 
@@ -755,7 +755,7 @@ def add_route_images(
     ).first()
     if has_thumbnail is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=(
                 "Najprej nastavi naslovno sliko smeri "
                 "(PUT /routes/{route_id}/images/thumbnail), šele nato lahko dodajaš galerijo."

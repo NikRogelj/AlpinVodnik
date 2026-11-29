@@ -17,6 +17,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 
 # Generated dev seed content (recreate with scripts/generate_dev_route_images.py,
 # scripts/generate_dev_route_descriptions.py and scripts/generate_dev_mountain_images.py)
