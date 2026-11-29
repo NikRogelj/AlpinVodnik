@@ -58,8 +58,13 @@ Describe which environment variables / user secrets are needed and how to set th
 
 ### Start
 ```bash
-# e.g. docker compose up
+docker compose up
 ```
+This builds the backend image and starts it together with a Postgres database
+(`db` service), applies all Alembic migrations automatically on startup, and
+serves the API at http://localhost:8000. Works on a fresh clone with no `.env`
+required (sensible dev defaults are built in); copy `.env.example` to `.env`
+first if you want to override them (e.g. a real `SECRET_KEY`).
 
 ### Database schema (migrations)
 The schema is managed with [Alembic](https://alembic.sqlalchemy.org/) migrations (`alembic/versions/`), not by running `database/database_script.sql` by hand — that file is kept only as a historical reference for the original design and is no longer the source of truth.
