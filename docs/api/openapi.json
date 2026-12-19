@@ -1,0 +1,3264 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Project Center API",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/mountains": {
+            "get": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "List Mountains",
+                "operationId": "list_mountains_mountains_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/MountainOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response List Mountains Mountains Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Create Mountain",
+                "description": "Doda novo goro. Dovoljeno samo adminu.",
+                "operationId": "create_mountain_mountains_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MountainCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/mountains/{mountain_id}": {
+            "get": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Get Mountain",
+                "operationId": "get_mountain_mountains__mountain_id__get",
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Update Mountain",
+                "description": "Posodobi goro (polna zamenjava polj). Dovoljeno samo adminu.",
+                "operationId": "update_mountain_mountains__mountain_id__put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MountainUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Delete Mountain",
+                "description": "Izbriše goro. Dovoljeno samo adminu, in samo če na gori ni nobene smeri\n(sicer 409 - najprej je treba smeri odstraniti ali premakniti).",
+                "operationId": "delete_mountain_mountains__mountain_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/mountains/{mountain_id}/image": {
+            "put": {
+                "tags": [
+                    "mountains"
+                ],
+                "summary": "Set Mountain Image",
+                "description": "Nastavi ali zamenja sliko gore. Dovoljeno samo adminu.",
+                "operationId": "set_mountain_image_mountains__mountain_id__image_put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_set_mountain_image_mountains__mountain_id__image_put"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MountainOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/signup": {
+            "post": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Signup",
+                "operationId": "signup_users_signup_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/login": {
+            "post": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Login",
+                "operationId": "login_users_login_post",
+                "requestBody": {
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_login_users_login_post"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Token"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me": {
+            "get": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Read Me",
+                "operationId": "read_me_users_me_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/users": {
+            "get": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "List Users",
+                "operationId": "list_users_users_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response List Users Users Get"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/users/{user_id}": {
+            "get": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get User",
+                "description": "Podrobnosti enega uporabnika. Dovoljeno samo adminu.",
+                "operationId": "get_user_users__user_id__get",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update User",
+                "description": "Posodobi username in/ali email (vsaj eno polje). Dovoljeno uporabniku\nsamemu (lasten račun) ali adminu (katerikoli račun).",
+                "operationId": "update_user_users__user_id__put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Delete User",
+                "description": "Izbriše uporabnika. Dovoljeno uporabniku samemu (lasten račun) ali adminu (katerikoli račun).",
+                "operationId": "delete_user_users__user_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{user_id}/password": {
+            "put": {
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update Password",
+                "description": "Posodobi geslo. Dovoljeno uporabniku samemu (zahteva potrditev trenutnega\ngesla) ali adminu, ki lahko ponastavi geslo katerikoli uporabniku brez\npotrditve (saj trenutnega gesla ne pozna).",
+                "operationId": "update_password_users__user_id__password_put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "User Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get Routes",
+                "description": "Seznam smeri s filtri in razvrščanjem.",
+                "operationId": "get_routes_routes_get",
+                "parameters": [
+                    {
+                        "name": "sort_by",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/SortBy",
+                            "description": "Po čem razvrstimo",
+                            "default": "name"
+                        },
+                        "description": "Po čem razvrstimo"
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/SortOrder",
+                            "description": "asc ali desc",
+                            "default": "asc"
+                        },
+                        "description": "asc ali desc"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 200,
+                            "minimum": 1,
+                            "default": 50,
+                            "title": "Limit"
+                        }
+                    },
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "title": "Offset"
+                        }
+                    },
+                    {
+                        "name": "route_types",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteType"
+                                    }
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Route Types"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Iskanje po imenu smeri ali gore",
+                            "title": "Q"
+                        },
+                        "description": "Iskanje po imenu smeri ali gore"
+                    },
+                    {
+                        "name": "mountain_group",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Mountain Group"
+                        }
+                    },
+                    {
+                        "name": "requires_winter_gear",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "boolean"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Requires Winter Gear"
+                        }
+                    },
+                    {
+                        "name": "gain_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Višinska razlika smeri [m]",
+                            "title": "Gain From"
+                        },
+                        "description": "Višinska razlika smeri [m]"
+                    },
+                    {
+                        "name": "gain_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Gain To"
+                        }
+                    },
+                    {
+                        "name": "time_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Čas smeri [min]",
+                            "title": "Time From"
+                        },
+                        "description": "Čas smeri [min]"
+                    },
+                    {
+                        "name": "time_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Time To"
+                        }
+                    },
+                    {
+                        "name": "approach_gain_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Višinska razlika dostopa [m]",
+                            "title": "Approach Gain From"
+                        },
+                        "description": "Višinska razlika dostopa [m]"
+                    },
+                    {
+                        "name": "approach_gain_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Approach Gain To"
+                        }
+                    },
+                    {
+                        "name": "approach_time_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Čas dostopa [min]",
+                            "title": "Approach Time From"
+                        },
+                        "description": "Čas dostopa [min]"
+                    },
+                    {
+                        "name": "approach_time_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Approach Time To"
+                        }
+                    },
+                    {
+                        "name": "approach_length_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Dolžina dostopa [km]",
+                            "title": "Approach Length From"
+                        },
+                        "description": "Dolžina dostopa [km]"
+                    },
+                    {
+                        "name": "approach_length_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Approach Length To"
+                        }
+                    },
+                    {
+                        "name": "climbing_grade_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Francoska ocena, npr. 4a",
+                            "title": "Climbing Grade From"
+                        },
+                        "description": "Francoska ocena, npr. 4a"
+                    },
+                    {
+                        "name": "climbing_grade_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Climbing Grade To"
+                        }
+                    },
+                    {
+                        "name": "winter_grade_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "npr. II, M4",
+                            "title": "Winter Grade From"
+                        },
+                        "description": "npr. II, M4"
+                    },
+                    {
+                        "name": "winter_grade_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Winter Grade To"
+                        }
+                    },
+                    {
+                        "name": "ice_grade_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "npr. WI2",
+                            "title": "Ice Grade From"
+                        },
+                        "description": "npr. WI2"
+                    },
+                    {
+                        "name": "ice_grade_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Ice Grade To"
+                        }
+                    },
+                    {
+                        "name": "ski_grade_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "npr. S2",
+                            "title": "Ski Grade From"
+                        },
+                        "description": "npr. S2"
+                    },
+                    {
+                        "name": "ski_grade_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Ski Grade To"
+                        }
+                    },
+                    {
+                        "name": "avg_slope_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "maximum": 90,
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Avg Slope From"
+                        }
+                    },
+                    {
+                        "name": "avg_slope_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "maximum": 90,
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Avg Slope To"
+                        }
+                    },
+                    {
+                        "name": "max_slope_from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "maximum": 90,
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Max Slope From"
+                        }
+                    },
+                    {
+                        "name": "max_slope_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "number",
+                                    "maximum": 90,
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Max Slope To"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RoutePage"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Create Route",
+                "description": "Doda novo smer (z neobvezno opremo). Avtor postane prijavljeni uporabnik.",
+                "operationId": "create_route_routes_post",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RouteCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteDetailOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/unverified": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get Unverified Routes",
+                "description": "Seznam vseh neperverjenih smeri (verified = false). Dovoljeno samo adminu.",
+                "operationId": "get_unverified_routes_routes_unverified_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Get Unverified Routes Routes Unverified Get"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/routes/mine": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get My Routes",
+                "description": "Seznam vseh lastnih smeri (ne glede na verified).",
+                "operationId": "get_my_routes_routes_mine_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Get My Routes Routes Mine Get"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/routes/liked": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get Liked Routes",
+                "description": "Seznam vseh smeri, ki jih je prijavljeni uporabnik dodal med priljubljene.",
+                "operationId": "get_liked_routes_routes_liked_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Get Liked Routes Routes Liked Get"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ]
+            }
+        },
+        "/routes/{route_id}": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get Route",
+                "description": "Podrobnosti ene smeri skupaj z opremo in slikami.",
+                "operationId": "get_route_routes__route_id__get",
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteDetailOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Update Route",
+                "description": "Posodobi smer (oprema se v celoti zamenja s podanim seznamom). Dovoljeno\navtorju smeri (created_by) ali uporabniku z vlogo admin, ki lahko ureja\nkaterokoli smer.",
+                "operationId": "update_route_routes__route_id__put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RouteUpdate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteDetailOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Delete Route",
+                "description": "Izbriše smer. Dovoljeno avtorju smeri, dokler ni potrjena (verified = false),\nali adminu kadarkoli (katerokoli smer, ne glede na verified).",
+                "operationId": "delete_route_routes__route_id__delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/{route_id}/verify": {
+            "put": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Verify Route",
+                "description": "Označi smer kot preverjeno (verified = true), če še ni. Dovoljeno samo adminu.",
+                "operationId": "verify_route_routes__route_id__verify_put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteDetailOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/{route_id}/like": {
+            "post": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Like Route",
+                "description": "Doda smer med priljubljene prijavljenega uporabnika.",
+                "operationId": "like_route_routes__route_id__like_post",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Unlike Route",
+                "description": "Odstrani smer iz priljubljenih prijavljenega uporabnika.",
+                "operationId": "unlike_route_routes__route_id__like_delete",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/{route_id}/images": {
+            "post": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Add Route Images",
+                "description": "Doda eno ali več slik v galerijo smeri (order_number se dodeli avtomatsko).\nDovoljeno avtorju smeri ali adminu.",
+                "operationId": "add_route_images_routes__route_id__images_post",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_add_route_images_routes__route_id__images_post"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteImageOut"
+                                    },
+                                    "title": "Response Add Route Images Routes  Route Id  Images Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/{route_id}/images/thumbnail": {
+            "put": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Set Route Thumbnail",
+                "description": "Nastavi ali zamenja naslovno sliko smeri (order_number = 0).\nDovoljeno avtorju smeri ali adminu.",
+                "operationId": "set_route_thumbnail_routes__route_id__images_thumbnail_put",
+                "security": [
+                    {
+                        "OAuth2PasswordBearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "route_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Route Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Body_set_route_thumbnail_routes__route_id__images_thumbnail_put"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RouteImageOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/routes/mountain/{mountain_id}": {
+            "get": {
+                "tags": [
+                    "routes"
+                ],
+                "summary": "Get Mountain Routes",
+                "operationId": "get_mountain_routes_routes_mountain__mountain_id__get",
+                "parameters": [
+                    {
+                        "name": "mountain_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Mountain Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RouteOut"
+                                    },
+                                    "title": "Response Get Mountain Routes Routes Mountain  Mountain Id  Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dev/seed/all": {
+            "post": {
+                "tags": [
+                    "dev (začasno)"
+                ],
+                "summary": "Seed All",
+                "description": "Vstavi testne podatke v users, mountains, routes, route_equipment in\nroute_images. Idempotentno (upsert po id).",
+                "operationId": "seed_all_dev_seed_all_post",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "dev (začasno)"
+                ],
+                "summary": "Clear Seeded All",
+                "description": "Izbriše vse, kar je vstavil seed. Oprema, slike, poročila in priljubljene\nna teh smereh se izbrišejo z ON DELETE CASCADE.",
+                "operationId": "clear_seeded_all_dev_seed_all_delete",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "tags": [
+                    "system"
+                ],
+                "summary": "Health",
+                "description": "Preveri, ali API doseže bazo.",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Body_add_route_images_routes__route_id__images_post": {
+                "properties": {
+                    "files": {
+                        "items": {
+                            "type": "string",
+                            "contentMediaType": "application/octet-stream"
+                        },
+                        "type": "array",
+                        "title": "Files",
+                        "description": "Ena ali več slik smeri (JPEG/PNG/WEBP)"
+                    },
+                    "caption": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Caption"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "files"
+                ],
+                "title": "Body_add_route_images_routes__route_id__images_post"
+            },
+            "Body_login_users_login_post": {
+                "properties": {
+                    "grant_type": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^password$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Grant Type"
+                    },
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "title": "Password"
+                    },
+                    "scope": {
+                        "type": "string",
+                        "title": "Scope",
+                        "default": ""
+                    },
+                    "client_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Client Id"
+                    },
+                    "client_secret": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "format": "password",
+                        "title": "Client Secret"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "username",
+                    "password"
+                ],
+                "title": "Body_login_users_login_post"
+            },
+            "Body_set_mountain_image_mountains__mountain_id__image_put": {
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "contentMediaType": "application/octet-stream",
+                        "title": "File",
+                        "description": "Slika gore (JPEG/PNG/WEBP)"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "file"
+                ],
+                "title": "Body_set_mountain_image_mountains__mountain_id__image_put"
+            },
+            "Body_set_route_thumbnail_routes__route_id__images_thumbnail_put": {
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "contentMediaType": "application/octet-stream",
+                        "title": "File",
+                        "description": "Naslovna slika smeri (order_number = 0)"
+                    },
+                    "caption": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Caption"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "file"
+                ],
+                "title": "Body_set_route_thumbnail_routes__route_id__images_thumbnail_put"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "MountainCreate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "elevation_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Elevation M"
+                    },
+                    "mountain_group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mountain Group"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "elevation_m"
+                ],
+                "title": "MountainCreate"
+            },
+            "MountainOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "elevation_m": {
+                        "type": "integer",
+                        "title": "Elevation M"
+                    },
+                    "mountain_group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mountain Group"
+                    },
+                    "image_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Image Url"
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "elevation_m"
+                ],
+                "title": "MountainOut"
+            },
+            "MountainUpdate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "elevation_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Elevation M"
+                    },
+                    "mountain_group": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Mountain Group"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "elevation_m"
+                ],
+                "title": "MountainUpdate"
+            },
+            "PasswordUpdate": {
+                "properties": {
+                    "current_password": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Current Password"
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 8,
+                        "title": "New Password"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "new_password"
+                ],
+                "title": "PasswordUpdate"
+            },
+            "RouteCreate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "type": "boolean",
+                        "title": "Requires Winter Gear",
+                        "default": false
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Estimated Time Min"
+                    },
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Description"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 90.0,
+                                "minimum": -90.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 180.0,
+                                "minimum": -180.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Approach Description"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteEquipmentCreate"
+                        },
+                        "type": "array",
+                        "maxItems": 50,
+                        "title": "Equipment"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "description",
+                    "approach_description"
+                ],
+                "title": "RouteCreate"
+            },
+            "RouteDetailOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Requires Winter Gear"
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "title": "Estimated Time Min"
+                    },
+                    "route_description_url": {
+                        "type": "string",
+                        "title": "Route Description Url"
+                    },
+                    "thumbnail_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Thumbnail Url"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "title": "Approach Description"
+                    },
+                    "created_by": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created By"
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created At"
+                    },
+                    "like_count": {
+                        "type": "integer",
+                        "title": "Like Count",
+                        "default": 0
+                    },
+                    "verified": {
+                        "type": "boolean",
+                        "title": "Verified"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteEquipmentOut"
+                        },
+                        "type": "array",
+                        "title": "Equipment",
+                        "default": []
+                    },
+                    "images": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteImageOut"
+                        },
+                        "type": "array",
+                        "title": "Images",
+                        "default": []
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "route_description_url",
+                    "approach_description",
+                    "verified"
+                ],
+                "title": "RouteDetailOut"
+            },
+            "RouteEquipmentCreate": {
+                "properties": {
+                    "equipment_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "title": "Equipment Name"
+                    },
+                    "is_mandatory": {
+                        "type": "boolean",
+                        "title": "Is Mandatory",
+                        "default": true
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "equipment_name"
+                ],
+                "title": "RouteEquipmentCreate"
+            },
+            "RouteEquipmentOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "equipment_name": {
+                        "type": "string",
+                        "title": "Equipment Name"
+                    },
+                    "is_mandatory": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Is Mandatory"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "equipment_name"
+                ],
+                "title": "RouteEquipmentOut"
+            },
+            "RouteImageOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "title": "Image Url"
+                    },
+                    "caption": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Caption"
+                    },
+                    "order_number": {
+                        "type": "integer",
+                        "title": "Order Number"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "image_url",
+                    "order_number"
+                ],
+                "title": "RouteImageOut"
+            },
+            "RouteOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Requires Winter Gear"
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "title": "Estimated Time Min"
+                    },
+                    "route_description_url": {
+                        "type": "string",
+                        "title": "Route Description Url"
+                    },
+                    "thumbnail_url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Thumbnail Url"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "title": "Approach Description"
+                    },
+                    "created_by": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created By"
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created At"
+                    },
+                    "like_count": {
+                        "type": "integer",
+                        "title": "Like Count",
+                        "default": 0
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "route_description_url",
+                    "approach_description"
+                ],
+                "title": "RouteOut"
+            },
+            "RoutePage": {
+                "properties": {
+                    "items": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteOut"
+                        },
+                        "type": "array",
+                        "title": "Items"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "title": "Total"
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "title": "Limit"
+                    },
+                    "offset": {
+                        "type": "integer",
+                        "title": "Offset"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                ],
+                "title": "RoutePage"
+            },
+            "RouteType": {
+                "type": "string",
+                "enum": [
+                    "summer_climbing",
+                    "winter_climbing",
+                    "ice_climbing",
+                    "ski_mountainering"
+                ],
+                "title": "RouteType"
+            },
+            "RouteUpdate": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name"
+                    },
+                    "mountain_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Mountain Id"
+                    },
+                    "route_type": {
+                        "$ref": "#/components/schemas/RouteType"
+                    },
+                    "climbing_difficulty": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Climbing Difficulty"
+                    },
+                    "winter_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Winter Grade"
+                    },
+                    "ice_climbing_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ice Climbing Grade"
+                    },
+                    "avarge_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avarge Slope"
+                    },
+                    "max_slope": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Max Slope"
+                    },
+                    "ski_grade": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ski Grade"
+                    },
+                    "requires_winter_gear": {
+                        "type": "boolean",
+                        "title": "Requires Winter Gear",
+                        "default": false
+                    },
+                    "route_elevation_gain_m": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Route Elevation Gain M"
+                    },
+                    "estimated_time_min": {
+                        "type": "integer",
+                        "minimum": 0.0,
+                        "title": "Estimated Time Min"
+                    },
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Description"
+                    },
+                    "parking_approach": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Approach"
+                    },
+                    "parking_latitude": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 90.0,
+                                "minimum": -90.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Latitude"
+                    },
+                    "parking_longitude": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 180.0,
+                                "minimum": -180.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Parking Longitude"
+                    },
+                    "approach_elevation_gain_m": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Elevation Gain M"
+                    },
+                    "approach_estimated_time": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Estimated Time"
+                    },
+                    "approach_length_km": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Approach Length Km"
+                    },
+                    "approach_description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Approach Description"
+                    },
+                    "equipment": {
+                        "items": {
+                            "$ref": "#/components/schemas/RouteEquipmentCreate"
+                        },
+                        "type": "array",
+                        "maxItems": 50,
+                        "title": "Equipment"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "mountain_id",
+                    "route_type",
+                    "route_elevation_gain_m",
+                    "estimated_time_min",
+                    "description",
+                    "approach_description"
+                ],
+                "title": "RouteUpdate"
+            },
+            "SortBy": {
+                "type": "string",
+                "enum": [
+                    "name",
+                    "difficulty",
+                    "elevation_gain",
+                    "time",
+                    "approach_gain",
+                    "approach_time",
+                    "approach_length",
+                    "mountain_elevation",
+                    "created_at"
+                ],
+                "title": "SortBy"
+            },
+            "SortOrder": {
+                "type": "string",
+                "enum": [
+                    "asc",
+                    "desc"
+                ],
+                "title": "SortOrder"
+            },
+            "Token": {
+                "properties": {
+                    "access_token": {
+                        "type": "string",
+                        "title": "Access Token"
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "title": "Token Type",
+                        "default": "bearer"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "access_token"
+                ],
+                "title": "Token"
+            },
+            "UserCreate": {
+                "properties": {
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 8,
+                        "title": "Password"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "username",
+                    "email",
+                    "password"
+                ],
+                "title": "UserCreate"
+            },
+            "UserOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "username": {
+                        "type": "string",
+                        "title": "Username"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email"
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/UserRole"
+                    },
+                    "created_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Created At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "username",
+                    "email",
+                    "role"
+                ],
+                "title": "UserOut"
+            },
+            "UserRole": {
+                "type": "string",
+                "enum": [
+                    "uporabnik",
+                    "admin",
+                    "moderator"
+                ],
+                "title": "UserRole"
+            },
+            "UserUpdate": {
+                "properties": {
+                    "username": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Username"
+                    },
+                    "email": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Email"
+                    }
+                },
+                "type": "object",
+                "title": "UserUpdate"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    },
+                    "input": {
+                        "title": "Input"
+                    },
+                    "ctx": {
+                        "type": "object",
+                        "title": "Context"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            }
+        },
+        "securitySchemes": {
+            "OAuth2PasswordBearer": {
+                "type": "oauth2",
+                "flows": {
+                    "password": {
+                        "scopes": {},
+                        "tokenUrl": "/users/login"
+                    }
+                }
+            }
+        }
+    }
+}

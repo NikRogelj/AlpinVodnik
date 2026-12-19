@@ -58,7 +58,36 @@ Describe which environment variables / user secrets are needed and how to set th
 
 ### Start
 ```bash
-# e.g. docker compose up
+docker compose up
+```
+This builds the backend image and starts it together with a Postgres database
+(`db` service), applies all Alembic migrations automatically on startup, and
+serves the API at http://localhost:8000. Works on a fresh clone with no `.env`
+required (sensible dev defaults are built in); copy `.env.example` to `.env`
+first if you want to override them (e.g. a real `SECRET_KEY`).
+
+### Database schema (migrations)
+The schema is managed with [Alembic](https://alembic.sqlalchemy.org/) migrations (`alembic/versions/`), not by running `database/database_script.sql` by hand — that file is kept only as a historical reference for the original design and is no longer the source of truth.
+
+```bash
+# 1. create an empty database (name/credentials from DATABASE_URL in .env), e.g.:
+createdb projekt_center_db
+# 2. apply all migrations:
+alembic upgrade head
+```
+
+To add a new migration after changing `src/models.py`:
+```bash
+alembic revision --autogenerate -m "describe the change"
+```
+Always read the generated `upgrade()`/`downgrade()` before committing — autogenerate does not emit a `DROP TYPE` for PostgreSQL `Enum` columns, so a migration that drops an enum-backed table needs an explicit `sa.Enum(name=...).drop(op.get_bind(), checkfirst=True)` in `downgrade()` (see `alembic/versions/5337686b466e_initial_schema.py` for an example), otherwise re-running `upgrade head` after a `downgrade` fails with "type already exists".
+
+### Dev seed data
+With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, routes, equipment, route images, route descriptions, mountain huts and a few sample reservations). `/dev/seed/huts` adds only the huts and sample reservations, without overwriting existing mountains and routes. The generated image files and description pages aren't committed — generate them once (or after cloning) with:
+```bash
+python -m scripts.generate_dev_route_images
+python -m scripts.generate_dev_route_descriptions
+python -m scripts.generate_dev_mountain_images
 ```
 
 ### Tests
@@ -67,7 +96,8 @@ Describe which environment variables / user secrets are needed and how to set th
 ```
 
 ### Mobile app
-How to build and run it, and how to point it to a local or production API.
+React Native (Expo) app in [`mobile/`](mobile/). How to run it, point it to a local or production API
+and build an APK: see [mobile/README.md](mobile/README.md).
 
 ## Documentation
 
