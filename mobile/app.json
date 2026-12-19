@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "AlpinVodnik",
+    "slug": "alpinvodnik",
+    "scheme": "alpinvodnik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "si.alpinvodnik.app"
+    },
+    "android": {
+      "package": "si.alpinvodnik.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#102A43",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AlpinVodnik uporabi tvojo lokacijo, da koče razvrsti po oddaljenosti."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AlpinVodnik potrebuje dostop do fotografij, da lahko naložiš slike smeri in razmer.",
+          "cameraPermission": "AlpinVodnik potrebuje dostop do kamere, da lahko posnameš fotografijo smeri ali razmer."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "2e3a7d66-d9f5-426a-af14-b3088c0f765b"
+      }
+    }
+  }
+}
