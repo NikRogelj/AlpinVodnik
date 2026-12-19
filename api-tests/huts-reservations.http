@@ -1,0 +1,63 @@
+### Koče in rezervacije (VS Code REST Client / JetBrains HTTP Client)
+# Pred uporabo: POST /dev/seed/huts (ENV=dev), nato vpiši žetona. Pravih žetonov ne commitaj.
+@baseUrl = http://localhost:8000
+@token = <žeton navadnega uporabnika>
+@adminToken = <žeton admina>
+@hutId = dom-na-komni
+@reservationId = <id iz odgovora ob rezervaciji>
+
+### Seznam koč (javno), iskanje in filter po gori
+GET {{baseUrl}}/huts?q=Julijske
+
+###
+GET {{baseUrl}}/huts?mountain_id=triglav
+
+### Podrobnosti; 404 za neobstoječo
+GET {{baseUrl}}/huts/{{hutId}}
+
+###
+GET {{baseUrl}}/huts/ne-obstaja
+
+### Prosta ležišča po dnevih
+GET {{baseUrl}}/huts/{{hutId}}/availability?from=2027-07-01&to=2027-07-31
+
+### Rezervacija (201); 401 brez žetona, 409 če ni prostora, 422 za neveljavne datume
+POST {{baseUrl}}/huts/{{hutId}}/reservations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "check_in": "2027-07-10", "check_out": "2027-07-12", "guests": 2, "note": "Pozen prihod" }
+
+### 422: odhod pred prihodom
+POST {{baseUrl}}/huts/{{hutId}}/reservations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "check_in": "2027-07-12", "check_out": "2027-07-10", "guests": 2 }
+
+### Moje rezervacije
+GET {{baseUrl}}/reservations/mine
+Authorization: Bearer {{token}}
+
+### Ena rezervacija (403 za tujo)
+GET {{baseUrl}}/reservations/{{reservationId}}
+Authorization: Bearer {{token}}
+
+### Preklic (409, če je že preklicana ali prepozno)
+PUT {{baseUrl}}/reservations/{{reservationId}}/cancel
+Authorization: Bearer {{token}}
+
+### Admin: rezervacije koče (403 za navadnega uporabnika)
+GET {{baseUrl}}/huts/{{hutId}}/reservations
+Authorization: Bearer {{adminToken}}
+
+### Admin: nova koča
+POST {{baseUrl}}/huts
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Testna koča", "description": "Opis", "elevation_m": 1500, "capacity": 20, "price_per_night": 25 }
+
+### Admin: brisanje (409, če ima koča rezervacije)
+DELETE {{baseUrl}}/huts/{{hutId}}
+Authorization: Bearer {{adminToken}}

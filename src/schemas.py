@@ -1,10 +1,11 @@
 import enum
 
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from src.models import RouteType
+from src.models import ReservationStatus, RouteType
 
 
 
@@ -183,3 +184,125 @@ class RoutePage(BaseModel):
     total: int  # število vseh zadetkov (brez limit/offset)
     limit: int
     offset: int
+
+
+# --- Koče in rezervacije ---
+
+
+class HutCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    description: str = Field(min_length=1, max_length=5000)
+    mountain_group: str | None = Field(default=None, max_length=150)
+    mountain_id: str | None = None
+    elevation_m: int = Field(ge=0, le=9000)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    access_description: str | None = Field(default=None, max_length=2000)
+    capacity: int = Field(ge=1, le=1000)
+    price_per_night: Decimal = Field(ge=0, le=1000, decimal_places=2)
+    open_from_month: int | None = Field(default=None, ge=1, le=12)
+    open_to_month: int | None = Field(default=None, ge=1, le=12)
+    has_food: bool = False
+    has_water: bool = False
+    has_shower: bool = False
+    has_electricity: bool = False
+    has_wifi: bool = False
+    has_winter_room: bool = False
+    accepts_cards: bool = False
+    dogs_allowed: bool = False
+    phone: str | None = Field(default=None, max_length=50)
+    email: str | None = Field(default=None, max_length=255)
+    website: str | None = Field(default=None, max_length=255)
+
+    @field_validator("website")
+    @classmethod
+    def _website_is_http(cls, value: str | None) -> str | None:
+        # Aplikacija povezavo odpre na telefonu, zato dovolimo samo spletne naslove.
+        if value and not value.lower().startswith(("http://", "https://")):
+            raise ValueError("Spletna stran se mora začeti s http:// ali https://.")
+        return value
+
+    @model_validator(mode="after")
+    def _season_is_complete(self):
+        if (self.open_from_month is None) != (self.open_to_month is None):
+            raise ValueError("Za sezono podaj oba meseca ali nobenega.")
+        return self
+
+
+class HutUpdate(HutCreate):
+    pass
+
+
+class HutOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    description: str
+    mountain_group: str | None = None
+    mountain_id: str | None = None
+    elevation_m: int
+    latitude: float | None = None
+    longitude: float | None = None
+    access_description: str | None = None
+    capacity: int
+    price_per_night: float
+    open_from_month: int | None = None
+    open_to_month: int | None = None
+    has_food: bool
+    has_water: bool
+    has_shower: bool
+    has_electricity: bool
+    has_wifi: bool
+    has_winter_room: bool
+    accepts_cards: bool
+    dogs_allowed: bool
+    phone: str | None = None
+    email: str | None = None
+    website: str | None = None
+    created_at: datetime | None = None
+
+
+class DayAvailability(BaseModel):
+    date: date
+    open: bool  # koča je na ta dan v sezoni
+    free_beds: int
+
+
+class HutAvailability(BaseModel):
+    hut_id: str
+    capacity: int
+    today: date  # današnji datum po času strežnika (Europe/Ljubljana)
+    last_check_in: date  # zadnji dan, za katerega je mogoče rezervirati prihod
+    max_nights: int
+    max_guests: int
+    days: list[DayAvailability]
+
+
+class ReservationCreate(BaseModel):
+    # Cene odjemalec ne pošilja - izračuna jo strežnik.
+    check_in: date
+    check_out: date
+    guests: int = Field(ge=1)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class ReservationOut(BaseModel):
+    id: str
+    code: str
+    hut_id: str
+    hut_name: str
+    hut_elevation_m: int
+    user_id: str
+    username: str
+    check_in: date
+    check_out: date
+    nights: int
+    guests: int
+    price_per_night: float
+    total_price: float
+    status: ReservationStatus
+    note: str | None = None
+    created_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    can_cancel: bool  # ali lahko uporabnik, ki sprašuje, rezervacijo prekliče

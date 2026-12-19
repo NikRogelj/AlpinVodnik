@@ -4,7 +4,8 @@ ZAČASNI razvojni endpointi. Aktivni samo, če je ENV=dev.
 POMEMBNO: podatki za smeri so TESTNI (okvirne vrednosti, ocene in koordinate
 parkirišč so približne). Za produkcijo jih zamenjaj z resnimi.
 
-Seed zapolni: users, mountains, routes, route_equipment, route_images.
+Seed zapolni: users, mountains, routes, route_equipment, route_images, huts in
+nekaj vzorčnih rezervacij.
 Slike za route_images so lokalni placeholderji (glej
 scripts/generate_dev_route_images.py); poti do njih sestavimo iz
 MEDIA_BASE_URL. Ostale tabele (condition_reports, user_favorites) ostanejo
@@ -17,12 +18,24 @@ Vrste smeri (route_type) in obvezne ocene (glej chk_season_grades v SQL):
   ski_mountainering -> ski_grade + avarge_slope + max_slope
 """
 
+from datetime import date, timedelta
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from src.config import settings
 from src.database import get_db
-from src.models import Mountain, Route, RouteEquipment, RouteImage, User
+from src.models import (
+    Hut,
+    Mountain,
+    Reservation,
+    ReservationStatus,
+    Route,
+    RouteEquipment,
+    RouteImage,
+    User,
+)
+from src.services import reservations_service
 
 router = APIRouter(prefix="/dev", tags=["dev (začasno)"])
 
@@ -256,6 +269,82 @@ ROUTE_IMAGE_CAPTIONS = [
 ]
 
 
+# Testne koče. Imena so resnična, cene, kapacitete, sezone, opcije in koordinate
+# pa IZMIŠLJENI oziroma približni - niso podatki za dejansko rezervacijo.
+# (id, ime, id gore, gorska skupina, višina, lat, lon, ležišča, cena, sezona (od, do) ali None, opcije, opis, dostop)
+_HUT_BASICS = ("has_food", "has_water")
+HUTS_SEED = [
+    ("triglavski-dom-kredarica", "Triglavski dom na Kredarici", "triglav", "Julijske Alpe", 2515,
+     46.3792, 13.8489, 300, 34, (6, 9), _HUT_BASICS + ("has_electricity", "has_winter_room", "accepts_cards"),
+     "Najvišje ležeča koča v Sloveniji, izhodišče za vzpon na vrh Triglava.",
+     "Iz doline Vrata po Tominškovi ali Pragovi poti, približno 5 ur."),
+    ("aljazev-dom", "Aljažev dom v Vratih", "triglav", "Julijske Alpe", 1015,
+     46.4107, 13.8434, 140, 28, (5, 10),
+     _HUT_BASICS + ("has_shower", "has_electricity", "accepts_cards", "dogs_allowed"),
+     "Dom ob koncu doline Vrata s pogledom na severno steno Triglava.",
+     "Z avtom iz Mojstrane do parkirišča, nato nekaj minut hoje."),
+    ("dom-na-komni", "Dom na Komni", None, "Julijske Alpe", 1520,
+     46.2913, 13.7779, 90, 30, None,
+     _HUT_BASICS + ("has_shower", "has_electricity", "has_wifi", "dogs_allowed"),
+     "Odprt vse leto, priljubljen tudi za turno smuko.",
+     "Od Koče pri Savici po mulatjeri, približno 2 uri in pol."),
+    ("erjavceva-koca", "Erjavčeva koča na Vršiču", "prisojnik", "Julijske Alpe", 1515,
+     46.4353, 13.7444, 60, 29, None,
+     _HUT_BASICS + ("has_shower", "has_electricity", "has_wifi", "accepts_cards", "dogs_allowed"),
+     "Koča pod prelazom Vršič, dostopna tudi z avtom.",
+     "Ob cesti iz Kranjske Gore na Vršič."),
+    ("presernova-koca", "Prešernova koča na Stolu", "stol", "Karavanke", 2174,
+     46.4342, 14.1733, 50, 27, (6, 10), _HUT_BASICS + ("has_winter_room",),
+     "Koča tik pod vrhom Stola z razgledom na Gorenjsko.",
+     "Iz Završnice mimo Valvasorjevega doma, približno 4 ure."),
+    ("cojzova-koca", "Cojzova koča na Kokrskem sedlu", "grintovec", "Kamniško-Savinjske Alpe", 1793,
+     46.3489, 14.5289, 100, 30, (6, 9),
+     _HUT_BASICS + ("has_electricity", "has_winter_room", "accepts_cards"),
+     "Izhodišče za Grintovec, Kalško goro in Skuto.",
+     "Iz Kamniške Bistrice po markirani poti, približno 3 ure in pol."),
+    ("kamniska-koca", "Kamniška koča na Kamniškem sedlu", "planjava", "Kamniško-Savinjske Alpe", 1864,
+     46.3550, 14.5917, 90, 30, (6, 10), _HUT_BASICS + ("has_electricity", "has_winter_room"),
+     "Koča na sedlu med Brano in Planjavo.",
+     "Iz Kamniške Bistrice čez Klin ali Pastirce, približno 4 ure."),
+    ("frischaufov-dom", "Frischaufov dom na Okrešlju", "ojstrica", "Kamniško-Savinjske Alpe", 1396,
+     46.3625, 14.5950, 60, 28, (5, 10), _HUT_BASICS + ("has_shower", "has_electricity", "dogs_allowed"),
+     "Koča v ledeniški krnici nad Logarsko dolino.",
+     "Od slapa Rinka po markirani poti, približno 1 uro."),
+    ("dom-kamniska-bistrica", "Dom v Kamniški Bistrici", None, "Kamniško-Savinjske Alpe", 601,
+     46.3206, 14.5881, 40, 24, None,
+     _HUT_BASICS + ("has_shower", "has_electricity", "has_wifi", "accepts_cards", "dogs_allowed"),
+     "Dom v dolini, odprt vse leto, izhodišče za vzpone v Kamniških Alpah.",
+     "Z avtom iz Kamnika do konca doline."),
+    ("gomisckovo-zavetisce", "Gomiščkovo zavetišče na Krnu", "krn", "Julijske Alpe", 2182,
+     46.2673, 13.6571, 30, 25, (6, 9), _HUT_BASICS,
+     "Manjše zavetišče tik pod vrhom Krna.",
+     "S planine Kuhinja po markirani poti, približno 3 ure."),
+]
+
+HUT_AMENITIES = (
+    "has_food", "has_water", "has_shower", "has_electricity",
+    "has_wifi", "has_winter_room", "accepts_cards", "dogs_allowed",
+)
+
+
+def _next_date(month: int, day: int, today: date) -> date:
+    candidate = date(today.year, month, day)
+    return candidate if candidate > today else date(today.year + 1, month, day)
+
+
+def _sample_reservations(today: date) -> list[tuple]:
+    """(id, koda, id koče, uporabnik, prihod, noči, oseb) - da koledar kaže tudi zasedene dni."""
+    july = _next_date(7, 10, today)
+    return [
+        ("seed-res-1", "AV-TEST01", "dom-kamniska-bistrica", "seed-user", today + timedelta(days=6), 3, 40),
+        ("seed-res-2", "AV-TEST02", "dom-kamniska-bistrica", "seed-user-2", today + timedelta(days=12), 2, 36),
+        ("seed-res-3", "AV-TEST03", "erjavceva-koca", "seed-user", today + timedelta(days=4), 3, 55),
+        ("seed-res-4", "AV-TEST04", "dom-na-komni", "seed-user-2", today + timedelta(days=9), 2, 90),
+        ("seed-res-5", "AV-TEST05", "triglavski-dom-kredarica", "seed-user", july, 3, 300),
+        ("seed-res-6", "AV-TEST06", "triglavski-dom-kredarica", "seed-user-2", july + timedelta(days=5), 2, 285),
+    ]
+
+
 def _upsert(db: Session, model, id_: str, **fields) -> bool:
     """Vrne True, če je bil zapis ustvarjen, False če posodobljen."""
     obj = db.get(model, id_)
@@ -265,6 +354,81 @@ def _upsert(db: Session, model, id_: str, **fields) -> bool:
     for key, value in fields.items():
         setattr(obj, key, value)
     return False
+
+
+def _seed_huts(db: Session) -> dict:
+    """Vstavi/posodobi testne koče in vzorčne rezervacije (idempotentno)."""
+    for user in SEED_USERS:
+        _upsert(db, User, user["id"], **{k: v for k, v in user.items() if k != "id"})
+
+    for (id_, name, mountain_id, group, elevation, lat, lon, capacity, price, season,
+         amenities, description, access) in HUTS_SEED:
+        _upsert(
+            db,
+            Hut,
+            id_,
+            name=name,
+            description=description,
+            mountain_group=group,
+            # Gora se poveže samo, če obstaja (seed koč ne sme biti odvisen od seeda gora).
+            mountain_id=mountain_id if mountain_id and db.get(Mountain, mountain_id) else None,
+            elevation_m=elevation,
+            latitude=lat,
+            longitude=lon,
+            access_description=access,
+            capacity=capacity,
+            price_per_night=price,
+            open_from_month=season[0] if season else None,
+            open_to_month=season[1] if season else None,
+            **{flag: flag in amenities for flag in HUT_AMENITIES},
+        )
+    db.flush()  # koče in uporabniki morajo obstajati pred rezervacijami (FK)
+
+    created = 0
+    for id_, code, hut_id, user_id, check_in, nights, guests in _sample_reservations(
+        reservations_service.today_local()
+    ):
+        price = db.get(Hut, hut_id).price_per_night
+        created += _upsert(
+            db,
+            Reservation,
+            id_,
+            code=code,
+            hut_id=hut_id,
+            user_id=user_id,
+            check_in=check_in,
+            check_out=check_in + timedelta(days=nights),
+            guests=guests,
+            price_per_night=price,
+            total_price=price * nights * guests,
+            status=ReservationStatus.confirmed,
+        )
+
+    db.commit()
+    return {"huts": len(HUTS_SEED), "sample_reservations_created": created}
+
+
+def _clear_seeded_huts(db: Session) -> int:
+    """
+    Izbriše vzorčne rezervacije in testne koče brez drugih rezervacij.
+    Vrne število izbrisanih koč; commit naredi klicatelj.
+    """
+    for id_, *_ in _sample_reservations(reservations_service.today_local()):
+        reservation = db.get(Reservation, id_)
+        if reservation is not None:
+            db.delete(reservation)
+    db.flush()
+
+    deleted = 0
+    for id_, *_ in HUTS_SEED:
+        hut = db.get(Hut, id_)
+        if hut is None:
+            continue
+        if db.query(Reservation.id).filter(Reservation.hut_id == id_).first() is None:
+            db.delete(hut)
+            deleted += 1
+    db.flush()
+    return deleted
 
 
 @router.post("/seed/all")
@@ -335,13 +499,26 @@ def seed_all(db: Session = Depends(get_db)):
             image_n += 1
 
     db.commit()
+
+    # 4. Koče in vzorčne rezervacije
+    hut_counts = _seed_huts(db)
     return {
         "users": len(SEED_USERS),
         "mountains": len(MOUNTAINS_SEED),
         "routes": len(ROUTES_SEED),
         "route_equipment": equipment_n,
         "route_images": image_n,
+        **hut_counts,
     }
+
+
+@router.post("/seed/huts")
+def seed_huts_only(db: Session = Depends(get_db)):
+    """
+    Vstavi samo testne koče in vzorčne rezervacije. Gor, smeri in njihovih slik
+    ne spreminja (uporabno, če so v bazi že tvoje spremembe).
+    """
+    return _seed_huts(db)
 
 
 @router.delete("/seed/all")
@@ -350,7 +527,10 @@ def clear_seeded_all(db: Session = Depends(get_db)):
     Izbriše vse, kar je vstavil seed. Oprema, slike, poročila in priljubljene
     na teh smereh se izbrišejo z ON DELETE CASCADE.
     """
-    deleted = {"routes": 0, "mountains": 0, "users": 0}
+    deleted = {"routes": 0, "mountains": 0, "users": 0, "huts": 0}
+
+    # Koče z rezervacijami pravih uporabnikov ostanejo (potrdila ne smejo izginiti).
+    deleted["huts"] = _clear_seeded_huts(db)
 
     for route in ROUTES_SEED:
         obj = db.get(Route, route["id"])
