@@ -21,7 +21,7 @@ Create a GitHub issue for each story (use the "User story" issue template) and l
 | 3 | Kot uporabnik se želim prijaviti v svoj račun, zato da lahko dostopam do prilagojenih funkcij, kot so shranjevanje poti in dodajanje poročil o razmerah | M | midterm | #3 | 
 | 4 | Kot uporabnik želim oddati poročilo o trenutnih razmerah na poti (sneg, led, podrta drevesa), zato da so ostali planinci obveščeni o nevarnostih. | M | final | #4|
 | 5 | Kot uporabnik želim dodati nov pristop, ki še ne obstaja v bazi, zato da lahko prispevam manjkajoče poti in pomagam graditi celovito bazo za ostale planince. | M | midterm | #5|
-| 6 | Kot uporabnik želim rezervirati ležišče v planinski koči neposredno prek aplikacije, zato da mi ni treba klicati oskrbnika. | W | out of scope | #6 |
+| 6 | Kot uporabnik želim rezervirati ležišče v planinski koči neposredno prek aplikacije, zato da mi ni treba klicati oskrbnika. | S | final (mobilna aplikacija) | #6 |
 | 7 | Kot uporabnik želim glasovno GPS navigacijo v živo (turn-by-turn), zato da se na neoznačenih poteh ne izgubim. | W | out of scope | #7 |
 
 ### Acceptance criteria (Zgodba 1: Ogled tehničnih podrobnosti)
@@ -69,6 +69,14 @@ Create a GitHub issue for each story (use the "User story" issue template) and l
 
 - **Then** se obrazec ne pošlje v bazo, prazna obvezna polja pa se obrobijo rdeče z opozorilom "To polje je obvezno."
 
+### Acceptance criteria (Zgodba 6: Rezervacija ležišča v koči)
+- **Given** da sem prijavljen in imam odprto kočo z vsaj enim prostim terminom
+- **When** v koledarju izberem dan prihoda in odhoda ter število oseb in potrdim rezervacijo
+- **Then** vidim potrdilo s kodo, terminom in skupno ceno, rezervacija pa je vidna na mojem profilu (tudi brez povezave)
+- **Given** da za izbrani termin ni dovolj prostih ležišč (ali je koča zaprta)
+- **When** poskušam izbrati ta termin
+- **Then** ga v koledarju ne morem izbrati, strežnik pa takšno rezervacijo zavrne
+
 ## Mobile app use case
 Glavna vrednost mobilne aplikacije (React Native) je uporaba na terenu, neposredno pred, med ali takoj po gorski turi.
 
@@ -92,7 +100,7 @@ Pametno iskanje v naravnem jeziku. Uporabnik v iskalnik napiše: *"Iščem pleza
 | Milestone | Stories / features |
 |-----------|--------------------|
 | Midterm (week 7) | **Postavitev jedra aplikacije (Core MVP):**<br>- Postavitev podatkovne baze (PostgreSQL) in osnovnega API-ja (FastAPI).<br>- Izdelava spletnega vmesnika v Reactu.<br>- Avtentikacija in prijava uporabnikov (Issue #3).<br>- Iskanje, filtriranje in prikaz tehničnih podrobnosti poti (Issue #1, #2).<br>- Osnovni obrazec za dodajanje novih pristopov v bazo (Issue #5). | |
-| Final (week 12) | **Napredne funkcionalnosti in AI:**<br>- Implementacija mobilne aplikacije (React Native) s funkcijo branja GPS lokacije.<br>- Razvoj in integracija obrazca za oddajanje poročil o razmerah s terena (Issue #4).<br>- Razvoj LLM pametnega iskanja (strukturiran JSON izhod).<br>- Implementacija AI agenta za načrtovanje tur z zmožnostjo klicanja API orodij in točko potrditve.<br>- Zaključno testiranje in odpravljanje napak. |
+| Final (week 12) | **Napredne funkcionalnosti in AI:**<br>- Implementacija mobilne aplikacije (React Native) s funkcijo branja GPS lokacije.<br>- Rezervacija ležišč v planinskih kočah s koledarjem prostih terminov in potrdilom (Issue #6).<br>- Razvoj in integracija obrazca za oddajanje poročil o razmerah s terena (Issue #4).<br>- Razvoj LLM pametnega iskanja (strukturiran JSON izhod).<br>- Implementacija AI agenta za načrtovanje tur z zmožnostjo klicanja API orodij in točko potrditve.<br>- Zaključno testiranje in odpravljanje napak. |
 
 ## Risks
 1. **Natančnost in "halucinacije" LLM modela (Varnostni vidik)**

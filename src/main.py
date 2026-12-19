@@ -8,7 +8,13 @@ from sqlalchemy import text
 
 from src.config import settings
 from src.database import SessionLocal, engine
-from src.routers import mountains_router, users_router, routes_router
+from src.routers import (
+    huts_router,
+    mountains_router,
+    reservations_router,
+    routes_router,
+    users_router,
+)
 from src.services import users_service
 
 
@@ -46,6 +52,8 @@ app.add_middleware(
 app.include_router(mountains_router.router)
 app.include_router(users_router.router)
 app.include_router(routes_router.router)
+app.include_router(huts_router.router)
+app.include_router(reservations_router.router)
 
 # Začasni seed endpointi: samo v razvojnem okolju, misljeni za polnejene in praznenej zacasnih pdoatkov v bazi
 if settings.ENV == "dev":

@@ -13,6 +13,54 @@ erDiagram
     ROUTES ||--o{ CONDITION_REPORTS : "ima_porocila"
     ROUTES ||--o{ USER_FAVORITES : "je_priljubljena"
 
+    MOUNTAINS |o--o{ HUTS : "ima_koce_v_blizini"
+    HUTS ||--o{ RESERVATIONS : "ima_rezervacije"
+    USERS ||--o{ RESERVATIONS : "rezerviral"
+
+    HUTS {
+        varchar(255) id PK
+        varchar(255) name
+        text description
+        varchar(150) mountain_group
+        varchar(255) mountain_id FK "neobvezno"
+        int elevation_m
+        float latitude
+        float longitude
+        text access_description
+        int capacity "stevilo lezisc"
+        numeric price_per_night "EUR na osebo"
+        int open_from_month "NULL = vse leto"
+        int open_to_month
+        boolean has_food
+        boolean has_water
+        boolean has_shower
+        boolean has_electricity
+        boolean has_wifi
+        boolean has_winter_room
+        boolean accepts_cards
+        boolean dogs_allowed
+        varchar(50) phone
+        varchar(255) email
+        varchar(255) website
+        timestamp created_at
+    }
+
+    RESERVATIONS {
+        varchar(255) id PK
+        varchar(16) code UK "npr. AV-7K3F9Q"
+        varchar(255) hut_id FK "ON DELETE RESTRICT"
+        varchar(255) user_id FK "ON DELETE CASCADE"
+        date check_in
+        date check_out "dan odhoda ni zaseden"
+        int guests
+        numeric price_per_night "ob rezervaciji"
+        numeric total_price
+        reservation_status status "confirmed | cancelled"
+        varchar(500) note
+        timestamp created_at
+        timestamp cancelled_at
+    }
+
     USERS {
         varchar(255) id PK
         varchar(50) username UK
@@ -86,3 +134,17 @@ erDiagram
         boolean is_liked
         timestamp created_at
     }
+```
+
+## Koče in rezervacije
+
+- Rezervirajo se **ležišča**, ne cela koča. Noč `d` je zasedena, če je `check_in <= d < check_out`.
+- Prosta ležišča za noč = `capacity` − vsota `guests` potrjenih rezervacij. Posebne tabele zasedenosti ni.
+- Cena = `price_per_night` × število noči × število oseb. Izračuna jo strežnik in jo shrani ob rezervaciji,
+  zato poznejša sprememba cene koče potrdila ne spremeni.
+- Hkratni rezervaciji iste koče se izvedeta ena za drugo (`SELECT ... FOR UPDATE` na vrstici koče),
+  zato zadnjih ležišč ne moreta dobiti dva.
+- Omejitve: brez preteklih datumov, največ 14 noči, 10 oseb (in največ kapaciteta), leto dni vnaprej, samo
+  v sezoni; isti uporabnik v isti koči nima prekrivajočih se rezervacij.
+- Preklic: uporabnik do dneva pred prihodom, admin do odhoda. Preklicana rezervacija ostane v zgodovini.
+- Koče z rezervacijami ni mogoče izbrisati (409).
