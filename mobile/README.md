@@ -14,7 +14,7 @@ uporablja isti backend (FastAPI) in isto bazo.
 | Profil | `(tabs)/profile` | **moje rezervacije**, podatki, sprememba gesla, izbris računa, odjava, administracija |
 | Koča | `hut/[hutId]` | opis, opremljenost, kontakt, zemljevid, koledar prostih ležišč in rezervacija |
 | Potrdilo rezervacije | `reservation/[reservationId]` | koda, termin, cena, preklic; vidno tudi brez povezave |
-| Podrobnosti smeri | `route/[routeId]` | galerija, opis, dostop, oprema, všeček, potrditev/brisanje |
+| Podrobnosti smeri | `route/[routeId]` | galerija, opis, dostop, osnovna in tehnična oprema, všeček, potrditev/brisanje |
 | Nova / uredi pot | `route/new`, `route/[routeId]/edit` | slike iz galerije ali kamere, lokacija parkirišča na zemljevidu |
 | Prijava / registracija | `login`, `signup` | |
 | Administracija | `admin/*` | potrditve poti, poti, gore, koče in njihove rezervacije, uporabniki (samo vloga `admin`) |

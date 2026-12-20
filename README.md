@@ -83,7 +83,7 @@ alembic revision --autogenerate -m "describe the change"
 Always read the generated `upgrade()`/`downgrade()` before committing — autogenerate does not emit a `DROP TYPE` for PostgreSQL `Enum` columns, so a migration that drops an enum-backed table needs an explicit `sa.Enum(name=...).drop(op.get_bind(), checkfirst=True)` in `downgrade()` (see `alembic/versions/5337686b466e_initial_schema.py` for an example), otherwise re-running `upgrade head` after a `downgrade` fails with "type already exists".
 
 ### Dev seed data
-With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, routes, equipment, route images, route descriptions, mountain huts and a few sample reservations). `/dev/seed/huts` adds only the huts and sample reservations, without overwriting existing mountains and routes. The generated image files and description pages aren't committed — generate them once (or after cloning) with:
+With `ENV=dev`, `/dev/seed/all` fills the database with test data (mountains, routes, route gear, route images, route descriptions, mountain huts and a few sample reservations). `/dev/seed/huts` adds only the huts and sample reservations, without overwriting existing mountains and routes. `/dev/seed/gear` adds invented technical gear only to seed routes that have none. Note that `/dev/seed/all` resets mountain and route images to placeholders. The generated image files and description pages aren't committed — generate them once (or after cloning) with:
 ```bash
 python -m scripts.generate_dev_route_images
 python -m scripts.generate_dev_route_descriptions

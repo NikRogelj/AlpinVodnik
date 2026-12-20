@@ -1,11 +1,12 @@
 import { router } from "expo-router";
-import { MapPin, Trash2, X } from "lucide-react-native";
+import { MapPin, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { fetchText } from "../api/client";
 import { listMountains } from "../api/mountains";
 import { addRouteImages, createRoute, getRoute, setRouteThumbnail, updateRoute } from "../api/routes";
+import { buildGear, EMPTY_GEAR_FORM, gearFormFrom, validateGear, type GearForm } from "../constants/gear";
 import {
   ALL_GRADE_FIELDS,
   GRADE_FIELD_BY_TYPE,
@@ -19,6 +20,7 @@ import type { Mountain, PickedImage, RoutePayload, RouteType } from "../types/ap
 import { useLoad } from "../utils/useLoad";
 import ImagePickerField from "./ImagePickerField";
 import MapPickerModal from "./MapPickerModal";
+import RouteGearFields from "./RouteGearFields";
 import Button from "./ui/Button";
 import CheckRow from "./ui/CheckRow";
 import { Field, TextField } from "./ui/Field";
@@ -49,11 +51,6 @@ interface FormState {
   approach_estimated_time: string;
   approach_length_km: string;
   approach_description: string;
-}
-
-interface EquipmentRow {
-  equipment_name: string;
-  is_mandatory: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -98,7 +95,7 @@ function toNullableNumber(value: string): number | null {
   return value.trim() === "" ? null : toNumber(value);
 }
 
-function buildPayload(form: FormState, equipment: EquipmentRow[]): RoutePayload {
+function buildPayload(form: FormState, gear: GearForm): RoutePayload {
   const payload: RoutePayload = {
     name: form.name.trim(),
     mountain_id: form.mountain_id,
@@ -120,12 +117,7 @@ function buildPayload(form: FormState, equipment: EquipmentRow[]): RoutePayload 
     approach_estimated_time: toNullableNumber(form.approach_estimated_time),
     approach_length_km: toNullableNumber(form.approach_length_km),
     approach_description: form.approach_description.trim(),
-    equipment: equipment
-      .filter((item) => item.equipment_name.trim())
-      .map((item) => ({
-        equipment_name: item.equipment_name.trim(),
-        is_mandatory: item.is_mandatory,
-      })),
+    gear: buildGear(gear, form.route_type),
   };
 
   // Backend zahteva, da so polja ocen drugih vrst smeri prazna.
@@ -185,7 +177,7 @@ export default function RouteForm({ routeId }: { routeId?: string }) {
   const { data: mountains } = useLoad<Mountain[]>(listMountains, []);
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [equipment, setEquipment] = useState<EquipmentRow[]>([]);
+  const [gear, setGear] = useState<GearForm>(EMPTY_GEAR_FORM);
   const [hasExistingThumbnail, setHasExistingThumbnail] = useState(false);
   const [thumbnail, setThumbnail] = useState<PickedImage[]>([]);
   const [gallery, setGallery] = useState<PickedImage[]>([]);
@@ -234,12 +226,7 @@ export default function RouteForm({ routeId }: { routeId?: string }) {
           approach_description: route.approach_description ?? "",
         });
         setHasExistingThumbnail(route.images.some((img) => img.order_number === 0));
-        setEquipment(
-          route.equipment.map((item) => ({
-            equipment_name: item.equipment_name,
-            is_mandatory: item.is_mandatory ?? true,
-          }))
-        );
+        setGear(gearFormFrom(route.gear));
       })
       .catch((err: unknown) => {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : "Prišlo je do napake.");
@@ -288,7 +275,7 @@ export default function RouteForm({ routeId }: { routeId?: string }) {
     setSubmitError("");
     setImageWarning("");
 
-    const problem = validate(form);
+    const problem = validate(form) ?? validateGear(gear);
     if (problem) {
       setSubmitError(problem);
       return;
@@ -296,7 +283,7 @@ export default function RouteForm({ routeId }: { routeId?: string }) {
 
     setIsSubmitting(true);
     try {
-      const payload = buildPayload(form, equipment);
+      const payload = buildPayload(form, gear);
       const route = routeId
         ? await updateRoute(routeId, payload, authToken)
         : await createRoute(payload, authToken);
@@ -524,46 +511,9 @@ export default function RouteForm({ routeId }: { routeId?: string }) {
           />
         </Field>
 
-        <Text style={styles.sectionTitle}>Oprema</Text>
+        <Text style={styles.sectionTitle}>Oprema za smer</Text>
 
-        <View style={styles.equipmentList}>
-          {equipment.map((item, index) => (
-            <View key={index} style={styles.equipmentRow}>
-              <TextField
-                autoCapitalize="sentences"
-                style={styles.flex}
-                value={item.equipment_name}
-                placeholder="npr. Čelada"
-                onChangeText={(v) =>
-                  setEquipment((prev) => prev.map((row, i) => (i === index ? { ...row, equipment_name: v } : row)))
-                }
-              />
-              <View style={styles.mandatory}>
-                <Text style={styles.mandatoryLabel}>Obvezna</Text>
-                <Switch
-                  value={item.is_mandatory}
-                  onValueChange={(v) =>
-                    setEquipment((prev) => prev.map((row, i) => (i === index ? { ...row, is_mandatory: v } : row)))
-                  }
-                  trackColor={{ false: colors.inkAlpha(0.2), true: colors.accent }}
-                  thumbColor={colors.white}
-                />
-              </View>
-              <Pressable
-                onPress={() => setEquipment((prev) => prev.filter((_, i) => i !== index))}
-                accessibilityLabel="Odstrani opremo"
-                hitSlop={8}
-              >
-                <X size={20} color={colors.red600} />
-              </Pressable>
-            </View>
-          ))}
-          <Button
-            title="+ Dodaj opremo"
-            variant="secondary"
-            onPress={() => setEquipment((prev) => [...prev, { equipment_name: "", is_mandatory: true }])}
-          />
-        </View>
+        <RouteGearFields routeType={form.route_type} value={gear} onChange={setGear} />
 
         <Text style={styles.sectionTitle}>Slike</Text>
 
@@ -632,8 +582,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   coords: { fontSize: 12, color: colors.alpine[500] },
-  equipmentList: { gap: 10 },
-  equipmentRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mandatory: { alignItems: "center" },
-  mandatoryLabel: { fontSize: 10, color: colors.alpine[600] },
 });

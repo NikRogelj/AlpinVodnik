@@ -4,7 +4,7 @@ ZAČASNI razvojni endpointi. Aktivni samo, če je ENV=dev.
 POMEMBNO: podatki za smeri so TESTNI (okvirne vrednosti, ocene in koordinate
 parkirišč so približne). Za produkcijo jih zamenjaj z resnimi.
 
-Seed zapolni: users, mountains, routes, route_equipment, route_images, huts in
+Seed zapolni: users, mountains, routes, route_gear, route_images, huts in
 nekaj vzorčnih rezervacij.
 Slike za route_images so lokalni placeholderji (glej
 scripts/generate_dev_route_images.py); poti do njih sestavimo iz
@@ -31,7 +31,7 @@ from src.models import (
     Reservation,
     ReservationStatus,
     Route,
-    RouteEquipment,
+    RouteGear,
     RouteImage,
     User,
 )
@@ -222,41 +222,42 @@ ROUTES_SEED = [
     ),
 ]
 
-# Oprema po vrsti smeri: (ime, obvezna?)
-EQUIPMENT_BY_TYPE = {
-    "summer_climbing": [
-        ("Čelada", True),
-        ("Plezalni pas", True),
-        ("Vrv 50 m", True),
-        ("Set varovalnih pripomočkov", False),
-        ("Čelna svetilka", False),
-    ],
-    "winter_climbing": [
-        ("Čelada", True),
-        ("Cepin", True),
-        ("Dereze", True),
-        ("Plezalni pas", True),
-        ("Vrv 60 m", True),
-        ("Ledni vijaki", False),
-    ],
-    "ice_climbing": [
-        ("Čelada", True),
-        ("Ledna cepina", True),
-        ("Dereze", True),
-        ("Plezalni pas", True),
-        ("Vrv 60 m", True),
-        ("Ledni vijaki", True),
-        ("Zaščitna očala", False),
-    ],
-    "ski_mountainering": [
-        ("Turne smuči s kožami", True),
-        ("Plazovna žolna (LVS)", True),
-        ("Plazovna sonda", True),
-        ("Plazovna lopata", True),
-        ("Čelada", False),
-        ("Dereze", False),
-        ("Cepin", False),
-    ],
+# Tehnična oprema po smereh. VREDNOSTI SO IZMIŠLJENE (testni podatki) in niso
+# podlaga za pripravo na resnično turo.
+_TEST_NOTE = "Testni podatek - ni za resnično uporabo."
+
+
+_GEAR_FLAGS = (
+    "quickdraws", "cams", "nuts", "slings", "pitons", "ice_screws", "crampons_axe",
+)
+
+
+def _gear(rope: int, needs: str = "", protection: str | None = None) -> dict:
+    """needs = s presledki ločena imena iz _GEAR_FLAGS."""
+    wanted = needs.split()
+    return {
+        "rope_length_m": rope,
+        **{f"needs_{name}": name in wanted for name in _GEAR_FLAGS},
+        "protection": protection,
+        "note": _TEST_NOTE,
+    }
+
+
+_ROCK = "quickdraws cams nuts slings"
+
+GEAR_SEED = {
+    "triglav-slovenska": _gear(50, _ROCK, "partial"),
+    "triglav-ledni-zleb": _gear(60, _ROCK + " pitons ice_screws", "partial"),
+    "triglav-bamberg": _gear(50, _ROCK, "partial"),
+    "prisojnik-okno": _gear(40, "quickdraws slings", "bolted"),
+    "skuta-jugozahodna": _gear(50, _ROCK, "partial"),
+    "jalovec-hudicev-zleb": _gear(60, _ROCK + " pitons ice_screws", "unprotected"),
+    "grintovec-zimski-greben": _gear(40, "quickdraws slings", "unprotected"),
+    "kocna-severni-raz": _gear(60, _ROCK + " pitons ice_screws", "partial"),
+    "mangart-ledni-slap": _gear(60, "quickdraws slings ice_screws", "unprotected"),
+    "stol-zelenica-smuk": _gear(0),
+    "krn-smuk": _gear(0, "crampons_axe"),
+    "storzic-smuk": _gear(0, "crampons_axe"),
 }
 
 
@@ -456,32 +457,16 @@ def seed_all(db: Session = Depends(get_db)):
     db.flush()  # gore in uporabniki morajo obstajati pred smermi (FK)
 
     # 3. Smeri + oprema + slike
-    equipment_n = 0
+    gear_n = 0
     image_n = 0
     for route in ROUTES_SEED:
         _upsert(db, Route, route["id"], **{k: v for k, v in route.items() if k != "id"})
         db.flush()
 
-        # Najprej pobrišemo staro opremo te smeri, da seed ostane skladen
-        # tudi, če spremenimo seznam opreme.
-        for old in db.query(RouteEquipment).filter(RouteEquipment.route_id == route["id"]):
-            db.delete(old)
-        db.flush()
+        db.merge(RouteGear(route_id=route["id"], **GEAR_SEED[route["id"]]))
+        gear_n += 1
 
-        for i, (eq_name, mandatory) in enumerate(
-            EQUIPMENT_BY_TYPE[route["route_type"]], start=1
-        ):
-            db.add(
-                RouteEquipment(
-                    id=f"{route['id']}-eq-{i}",
-                    route_id=route["id"],
-                    equipment_name=eq_name,
-                    is_mandatory=mandatory,
-                )
-            )
-            equipment_n += 1
-
-        # Najprej pobrišemo stare slike te smeri (enak razlog kot pri opremi).
+        # Najprej pobrišemo stare slike te smeri (da seed ostane skladen).
         for old in db.query(RouteImage).filter(RouteImage.route_id == route["id"]):
             db.delete(old)
         db.flush()
@@ -506,10 +491,31 @@ def seed_all(db: Session = Depends(get_db)):
         "users": len(SEED_USERS),
         "mountains": len(MOUNTAINS_SEED),
         "routes": len(ROUTES_SEED),
-        "route_equipment": equipment_n,
+        "route_gear": gear_n,
         "route_images": image_n,
         **hut_counts,
     }
+
+
+@router.post("/seed/gear")
+def seed_gear_only(db: Session = Depends(get_db)):
+    """
+    Vstavi testno tehnično opremo samo pri testnih smereh, ki je še nimajo.
+    Smeri, slik in že vnesene opreme ne spreminja.
+    """
+    created = 0
+    for route in ROUTES_SEED:
+        obj = db.get(Route, route["id"])
+        if (
+            obj is None
+            or obj.route_type != route["route_type"]
+            or db.get(RouteGear, route["id"]) is not None
+        ):
+            continue
+        db.add(RouteGear(route_id=route["id"], **GEAR_SEED[route["id"]]))
+        created += 1
+    db.commit()
+    return {"route_gear": created}
 
 
 @router.post("/seed/huts")

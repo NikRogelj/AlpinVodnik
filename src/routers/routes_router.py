@@ -7,7 +7,7 @@ from src.models import RouteType, User
 from src.schemas import (
     RouteCreate,
     RouteDetailOut,
-    RouteEquipmentOut,
+    RouteGearData,
     RouteImageOut,
     RouteOut,
     RoutePage,
@@ -119,6 +119,22 @@ def get_routes(
     )
 
 
+def _detail(db: Session, route, gear, images) -> RouteDetailOut:
+    """Sestavi odgovor s podrobnostmi smeri (slike, všečki, osnovna in tehnična oprema)."""
+    data = RouteOut.model_validate(route).model_dump()
+    data["thumbnail_url"] = next(
+        (img.image_url for img in images if img.order_number == 0), None
+    )
+    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
+    return RouteDetailOut(
+        **data,
+        verified=route.verified,
+        gear=RouteGearData.model_validate(gear) if gear is not None else None,
+        basic_gear=routes_service.basic_gear(route.route_type),
+        images=[RouteImageOut.model_validate(i) for i in images],
+    )
+
+
 @router.post("", response_model=RouteDetailOut, status_code=status.HTTP_201_CREATED)
 def create_route(
     route_data: RouteCreate,
@@ -126,15 +142,8 @@ def create_route(
     db: Session = Depends(get_db),
 ):
     """Doda novo smer (z neobvezno opremo). Avtor postane prijavljeni uporabnik."""
-    route, equipment = routes_service.create_route(
-        db, route_data, created_by=current_user.id
-    )
-    return RouteDetailOut(
-        **RouteOut.model_validate(route).model_dump(),
-        verified=route.verified,
-        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
-        images=[],
-    )
+    route, gear = routes_service.create_route(db, route_data, created_by=current_user.id)
+    return _detail(db, route, gear, [])
 
 
 @router.get("/unverified", response_model=list[RouteOut])
@@ -200,22 +209,10 @@ def get_liked_routes(
 @router.get("/{route_id}", response_model=RouteDetailOut)
 def get_route(route_id: str, db: Session = Depends(get_db)):
     """Podrobnosti ene smeri skupaj z opremo in slikami."""
-    route, equipment, images = routes_service.get_route(db, route_id)
+    route, gear, images = routes_service.get_route(db, route_id)
     if route is None:
         raise HTTPException(status_code=404, detail="Smer ne obstaja")
-
-    data = RouteOut.model_validate(route).model_dump()
-    data["thumbnail_url"] = next(
-        (img.image_url for img in images if img.order_number == 0), None
-    )
-    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
-
-    return RouteDetailOut(
-        **data,
-        verified=route.verified,
-        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
-        images=[RouteImageOut.model_validate(i) for i in images],
-    )
+    return _detail(db, route, gear, images)
 
 
 @router.put("/{route_id}", response_model=RouteDetailOut)
@@ -230,24 +227,14 @@ def update_route(
     avtorju smeri (created_by) ali uporabniku z vlogo admin, ki lahko ureja
     katerokoli smer.
     """
-    route, equipment, images = routes_service.update_route(
+    route, gear, images = routes_service.update_route(
         db,
         route_id,
         route_data,
         user_id=current_user.id,
         is_admin=current_user.role == "admin",
     )
-    data = RouteOut.model_validate(route).model_dump()
-    data["thumbnail_url"] = next(
-        (img.image_url for img in images if img.order_number == 0), None
-    )
-    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
-    return RouteDetailOut(
-        **data,
-        verified=route.verified,
-        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
-        images=[RouteImageOut.model_validate(i) for i in images],
-    )
+    return _detail(db, route, gear, images)
 
 
 @router.put("/{route_id}/verify", response_model=RouteDetailOut)
@@ -258,18 +245,8 @@ def verify_route(
 ):
     """Označi smer kot preverjeno (verified = true), če še ni. Dovoljeno samo adminu."""
     routes_service.verify_route(db, route_id)
-    route, equipment, images = routes_service.get_route(db, route_id)
-    data = RouteOut.model_validate(route).model_dump()
-    data["thumbnail_url"] = next(
-        (img.image_url for img in images if img.order_number == 0), None
-    )
-    data["like_count"] = routes_service.get_like_counts(db, [route.id]).get(route.id, 0)
-    return RouteDetailOut(
-        **data,
-        verified=route.verified,
-        equipment=[RouteEquipmentOut.model_validate(e) for e in equipment],
-        images=[RouteImageOut.model_validate(i) for i in images],
-    )
+    route, gear, images = routes_service.get_route(db, route_id)
+    return _detail(db, route, gear, images)
 
 
 @router.delete("/{route_id}", status_code=status.HTTP_204_NO_CONTENT)

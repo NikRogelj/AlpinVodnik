@@ -34,10 +34,20 @@ export interface MountainPayload {
   mountain_group: string | null;
 }
 
-export interface RouteEquipment {
-  id: string;
-  equipment_name: string;
-  is_mandatory?: boolean | null;
+export type RouteProtection = "bolted" | "partial" | "unprotected";
+
+// Oprema smeri. rope_length_m: null = ni vneseno, 0 = vrv ni potrebna.
+export interface RouteGear {
+  rope_length_m: number | null;
+  needs_quickdraws: boolean;
+  needs_cams: boolean;
+  needs_nuts: boolean;
+  needs_slings: boolean;
+  needs_pitons: boolean;
+  needs_ice_screws: boolean;
+  needs_crampons_axe: boolean;
+  protection: RouteProtection | null;
+  note: string | null;
 }
 
 export interface RouteImage {
@@ -78,7 +88,8 @@ export interface RouteSummary {
 
 export interface RouteDetail extends RouteSummary {
   verified: boolean;
-  equipment: RouteEquipment[];
+  gear: RouteGear | null;
+  basic_gear: string[];
   images: RouteImage[];
 }
 
@@ -87,11 +98,6 @@ export interface RoutePage {
   total: number;
   limit: number;
   offset: number;
-}
-
-export interface EquipmentPayload {
-  equipment_name: string;
-  is_mandatory: boolean;
 }
 
 export interface RoutePayload {
@@ -115,7 +121,7 @@ export interface RoutePayload {
   approach_estimated_time: number | null;
   approach_length_km: number | null;
   approach_description: string;
-  equipment: EquipmentPayload[];
+  gear: RouteGear | null;
 }
 
 export interface HutPayload {

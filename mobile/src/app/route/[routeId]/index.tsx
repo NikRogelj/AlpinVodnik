@@ -1,7 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import {
-  AlertTriangle,
-  CheckCircle2,
   Clock,
   FileText,
   Heart,
@@ -12,7 +10,6 @@ import {
   ParkingCircle,
   Route as RouteIcon,
   Settings,
-  Star,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react-native";
@@ -28,6 +25,7 @@ import {
   unlikeRoute,
   verifyRoute,
 } from "../../../api/routes";
+import RouteGearView from "../../../components/RouteGearView";
 import RouteImageGallery from "../../../components/RouteImageGallery";
 import Button from "../../../components/ui/Button";
 import GlassCard from "../../../components/ui/GlassCard";
@@ -216,8 +214,6 @@ export default function RouteDetailScreen() {
 
   const difficulty = routeDifficulty(route);
   const isSkiRoute = route.route_type === "ski_mountainering";
-  const mandatoryEquipment = route.equipment.filter((e) => e.is_mandatory);
-  const optionalEquipment = route.equipment.filter((e) => !e.is_mandatory);
   const hasParkingCoords =
     route.parking_latitude !== null &&
     route.parking_latitude !== undefined &&
@@ -339,39 +335,10 @@ export default function RouteDetailScreen() {
           )}
         </View>
 
-        {route.equipment.length > 0 && (
-          <View style={styles.section}>
-            <SectionTitle icon={Settings}>Priporočena oprema</SectionTitle>
-            {mandatoryEquipment.length > 0 && (
-              <View style={styles.equipmentGroup}>
-                <View style={styles.equipmentHeader}>
-                  <AlertTriangle size={15} strokeWidth={2} color={colors.red600} />
-                  <Text style={[styles.equipmentHeaderText, { color: colors.red700 }]}>Obvezna</Text>
-                </View>
-                {mandatoryEquipment.map((item) => (
-                  <View key={item.id} style={[styles.equipmentItem, { backgroundColor: "rgba(254,226,226,0.75)" }]}>
-                    <CheckCircle2 size={16} strokeWidth={2} color={colors.red600} />
-                    <Text style={[styles.equipmentText, { color: colors.red800 }]}>{item.equipment_name}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-            {optionalEquipment.length > 0 && (
-              <View style={styles.equipmentGroup}>
-                <View style={styles.equipmentHeader}>
-                  <Star size={15} strokeWidth={2} color={colors.accent} />
-                  <Text style={[styles.equipmentHeaderText, { color: colors.ink }]}>Priporočljiva</Text>
-                </View>
-                {optionalEquipment.map((item) => (
-                  <View key={item.id} style={[styles.equipmentItem, { backgroundColor: "rgba(220,235,250,0.8)" }]}>
-                    <CheckCircle2 size={16} strokeWidth={2} color={colors.accent} />
-                    <Text style={[styles.equipmentText, { color: colors.ink }]}>{item.equipment_name}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        )}
+        <View style={styles.section}>
+          <SectionTitle icon={Settings}>Oprema</SectionTitle>
+          <RouteGearView basicGear={route.basic_gear} gear={route.gear} />
+        </View>
 
         {route.route_description_url ? (
           <View style={styles.section}>
@@ -458,18 +425,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   approachText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.inkAlpha(0.8) },
-  equipmentGroup: { gap: 8 },
-  equipmentHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  equipmentHeaderText: { fontSize: 14, fontWeight: "600" },
-  equipmentItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderRadius: radius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  equipmentText: { flex: 1, fontSize: 14, fontWeight: "500" },
   descriptionBox: {
     backgroundColor: "rgba(255,255,255,0.95)",
     borderRadius: radius.lg,
