@@ -1,0 +1,27 @@
+# Viri slik (Wikimedia Commons)
+
+- mountains/triglav.jpg: "Triglav.jpg", Andrej Jakobčič, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Triglav.jpg
+- mountains/skrlatica.jpg: "Skrlatica2.JPG", Žiga, Public domain, https://commons.wikimedia.org/wiki/File:Skrlatica2.JPG
+- mountains/mangart.jpg: "Mangart 16.jpg", kallerna, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mangart_16.jpg
+- mountains/jalovec.jpg: "Jalovec northside MC.jpg", Christian Mehlführer, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Jalovec_northside_MC.jpg
+- mountains/kanin.jpg: "Mali - Visoki Kanin.jpg", JakobZ, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mali_-_Visoki_Kanin.jpg
+- mountains/kocna.jpg: "Grintovec, Jezerska Kočna from NW.jpg", Schreckgespenst, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Grintovec,_Jezerska_Ko%C4%8Dna_from_NW.jpg
+- mountains/krn.jpg: "View of Krn (3).jpg", Krzysztof Golik, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:View_of_Krn_(3).jpg
+- mountains/grintovec.jpg: "Grintovec Kalshki greben.jpg", JakobZ, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Grintovec_Kalshki_greben.jpg
+- mountains/begunjscica.jpg: "Begunjscica N.jpg", Matijap, Public domain, https://commons.wikimedia.org/wiki/File:Begunjscica_N.jpg
+- mountains/ojstrica.jpg: "Ojstrica 4899.JPG", Brane.Blokar, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Ojstrica_4899.JPG
+- mountains/planjava.jpg: "Planjava.jpg", Borut Kantuser, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Planjava.jpg
+- mountains/prisojnik.jpg: "Prisank.JPG", Kaktus999, Public domain, https://commons.wikimedia.org/wiki/File:Prisank.JPG
+- mountains/razor.jpg: "Razor in the morning.jpg", Borut Kantuser, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Razor_in_the_morning.jpg
+- mountains/skuta.jpg: "Skuta Kalshki greben.jpg", JakobZ, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Skuta_Kalshki_greben.jpg
+- mountains/sneznik.jpg: "Snežnik (11567129903).jpg", Ognjen Antonič, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Sne%C5%BEnik_(11567129903).jpg
+- mountains/spik.jpg: "Spik 2931.JPG", Octopus, Public domain, https://commons.wikimedia.org/wiki/File:Spik_2931.JPG
+- mountains/stenar.jpg: "Stenar Krishki podi.jpg", JakobZ, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Stenar_Krishki_podi.jpg
+- mountains/stol.jpg: "Stol IZ Radovljice..jpg", CB73529, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Stol_IZ_Radovljice..jpg
+- mountains/storzic.jpg: "Storzhich Kalshki greben.jpg", JakobZ, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Storzhich_Kalshki_greben.jpg
+- routes/triglav-ledni-zleb-foto-0.jpg: "P Triglav nord side wall...jpg", Nix, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:P_Triglav_nord_side_wall...jpg
+- routes/triglav-ledni-zleb-foto-1.jpg: "A hiker in the shadow of Mt. Triglav in the Vrata Valley in Slovenia's Julian Alps.jpg", Bob Ramsak, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:A_hiker_in_the_shadow_of_Mt._Triglav_in_the_Vrata_Valley_in_Slovenia%27s_Julian_Alps.jpg
+- routes/prisojnik-okno-foto-0.jpg: "Kranjska Gora Prisank-Fenster 17072018 3967.jpg", Johann Jaritz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Kranjska_Gora_Prisank-Fenster_17072018_3967.jpg
+- routes/prisojnik-okno-foto-1.jpg: "PrisojnikOkno1.JPG", Sl-Ziga, Public domain, https://commons.wikimedia.org/wiki/File:PrisojnikOkno1.JPG
+- routes/grintovec-zimski-greben-foto-0.jpg: "Dolgi hrbet in Grintovec s Skute 1920-40.jpg", Ivan Tavčar, Public domain, https://commons.wikimedia.org/wiki/File:Dolgi_hrbet_in_Grintovec_s_Skute_1920-40.jpg
+- routes/stol-zelenica-smuk-foto-0.jpg: "Zelenica, view from the Hunter trail to Korosica.jpg", Ajznponar, CC0, https://commons.wikimedia.org/wiki/File:Zelenica,_view_from_the_Hunter_trail_to_Korosica.jpg
