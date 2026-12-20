@@ -695,7 +695,7 @@ paths:
       tags:
       - routes
       summary: Create Route
-      description: Doda novo smer (z neobvezno opremo). Avtor postane prijavljeni
+      description: Doda novo smer (z neobvezno tehnično opremo). Avtor postane prijavljeni
         uporabnik.
       operationId: create_route_routes_post
       security:
@@ -1454,6 +1454,22 @@ paths:
             application/json:
               schema: {}
       security: []
+  /dev/seed/gear:
+    post:
+      tags:
+      - dev (začasno)
+      summary: Seed Gear Only
+      description: 'Vstavi testno tehnično opremo samo pri testnih smereh, ki je še nimajo.
+
+        Smeri, slik in že vnesene opreme ne spreminja.'
+      operationId: seed_gear_only_dev_seed_gear_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security: []
   /health:
     get:
       tags:
@@ -1747,12 +1763,10 @@ components:
           type: string
           minLength: 1
           title: Approach Description
-        equipment:
-          items:
-            $ref: '#/components/schemas/RouteEquipmentCreate'
-          type: array
-          maxItems: 50
-          title: Equipment
+        gear:
+          anyOf:
+          - $ref: '#/components/schemas/RouteGearData'
+          - type: 'null'
       type: object
       required:
       - name
@@ -1876,11 +1890,15 @@ components:
         verified:
           type: boolean
           title: Verified
-        equipment:
+        gear:
+          anyOf:
+          - $ref: '#/components/schemas/RouteGearData'
+          - type: 'null'
+        basic_gear:
           items:
-            $ref: '#/components/schemas/RouteEquipmentOut'
+            type: string
           type: array
-          title: Equipment
+          title: Basic Gear
           default: []
         images:
           items:
@@ -1900,39 +1918,6 @@ components:
       - approach_description
       - verified
       title: RouteDetailOut
-    RouteEquipmentCreate:
-      properties:
-        equipment_name:
-          type: string
-          maxLength: 100
-          minLength: 1
-          title: Equipment Name
-        is_mandatory:
-          type: boolean
-          title: Is Mandatory
-          default: true
-      type: object
-      required:
-      - equipment_name
-      title: RouteEquipmentCreate
-    RouteEquipmentOut:
-      properties:
-        id:
-          type: string
-          title: Id
-        equipment_name:
-          type: string
-          title: Equipment Name
-        is_mandatory:
-          anyOf:
-          - type: boolean
-          - type: 'null'
-          title: Is Mandatory
-      type: object
-      required:
-      - id
-      - equipment_name
-      title: RouteEquipmentOut
     RouteImageOut:
       properties:
         id:
@@ -2206,12 +2191,10 @@ components:
           type: string
           minLength: 1
           title: Approach Description
-        equipment:
-          items:
-            $ref: '#/components/schemas/RouteEquipmentCreate'
-          type: array
-          maxItems: 50
-          title: Equipment
+        gear:
+          anyOf:
+          - $ref: '#/components/schemas/RouteGearData'
+          - type: 'null'
       type: object
       required:
       - name
@@ -2897,6 +2880,63 @@ components:
       - confirmed
       - cancelled
       title: ReservationStatus
+    RouteGearData:
+      properties:
+        rope_length_m:
+          anyOf:
+          - type: integer
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Rope Length M
+        needs_quickdraws:
+          type: boolean
+          title: Needs Quickdraws
+          default: false
+        needs_cams:
+          type: boolean
+          title: Needs Cams
+          default: false
+        needs_nuts:
+          type: boolean
+          title: Needs Nuts
+          default: false
+        needs_slings:
+          type: boolean
+          title: Needs Slings
+          default: false
+        needs_pitons:
+          type: boolean
+          title: Needs Pitons
+          default: false
+        needs_ice_screws:
+          type: boolean
+          title: Needs Ice Screws
+          default: false
+        needs_crampons_axe:
+          type: boolean
+          title: Needs Crampons Axe
+          default: false
+        protection:
+          anyOf:
+          - $ref: '#/components/schemas/RouteProtection'
+          - type: 'null'
+        note:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Note
+      type: object
+      title: RouteGearData
+      description: Dolžina vrvi (None = ni vneseno, 0 = ni potrebna) in potrebna oprema za varovanje.
+    RouteProtection:
+      type: string
+      enum:
+      - bolted
+      - partial
+      - unprotected
+      title: RouteProtection
   securitySchemes:
     OAuth2PasswordBearer:
       type: oauth2

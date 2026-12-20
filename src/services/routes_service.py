@@ -21,8 +21,8 @@ from sqlalchemy import Float, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from src.config import settings
-from src.models import Mountain, Route, RouteEquipment, RouteImage, RouteType, UserFavorite
-from src.schemas import RouteCreate, RouteEquipmentCreate, RouteOut, RouteUpdate
+from src.models import Mountain, Route, RouteGear, RouteImage, RouteType, UserFavorite
+from src.schemas import RouteCreate, RouteGearData, RouteOut, RouteUpdate
 
 # Lokalne statične datoteke (opisi smeri, slike). Pot do njih sestavimo iz
 # MEDIA_BASE_URL, strežemo jih preko /static (glej src/main.py).
@@ -307,19 +307,11 @@ def get_like_counts(db: Session, route_ids: list[str]) -> dict[str, int]:
 
 def get_route(
     db: Session, route_id: str
-) -> tuple[Route | None, list[RouteEquipment], list[RouteImage]]:
+) -> tuple[Route | None, RouteGear | None, list[RouteImage]]:
     route = db.get(Route, route_id)
     if route is None:
-        return None, [], []
-    equipment = list(
-        db.execute(
-            select(RouteEquipment)
-            .where(RouteEquipment.route_id == route_id)
-            .order_by(RouteEquipment.is_mandatory.desc(), RouteEquipment.equipment_name)
-        )
-        .scalars()
-        .all()
-    )
+        return None, None, []
+    gear = db.get(RouteGear, route_id)
     images = list(
         db.execute(
             select(RouteImage)
@@ -329,7 +321,7 @@ def get_route(
         .scalars()
         .all()
     )
-    return route, equipment, images
+    return route, gear, images
 
 def list_unverified_routes(db: Session) -> list[Route]:
     """Vrne vse neprverjene smeri (verified = false), za admin pregled."""
@@ -551,45 +543,79 @@ def _delete_route_description_file(route_description_url: str | None) -> None:
     path.unlink(missing_ok=True)
 
 
-def _replace_route_equipment(
-    db: Session, route_id: str, items: list[RouteEquipmentCreate]
-) -> list[RouteEquipment]:
-    """
-    Nadomesti opremo smeri s podanim seznamom (full-replace, enako kot pri
-    ostalih poljih na PUT). Prazen seznam je veljaven - oprema ni obvezna.
-    """
-    for old in db.query(RouteEquipment).filter(RouteEquipment.route_id == route_id):
-        db.delete(old)
-    db.flush()
+# Osnovna oprema je odvisna samo od vrste smeri, zato se ne shranjuje po smereh.
+_BASIC_GEAR = {
+    RouteType.summer_climbing: ["Čelada", "Plezalni pas", "Plezalniki", "Varovalni pripomoček"],
+    RouteType.winter_climbing: ["Čelada", "Plezalni pas", "Dereze", "Dva cepina"],
+    RouteType.ice_climbing: ["Čelada", "Plezalni pas", "Dereze", "Dva ledna cepina"],
+    RouteType.ski_mountainering: [
+        "Turne smuči s kožami", "Lavinska žolna", "Lavinska sonda", "Lavinska lopata", "Čelada",
+    ],
+}
 
-    created: list[RouteEquipment] = []
-    for item in items:
-        equipment = RouteEquipment(
-            id=str(uuid.uuid4()),
-            route_id=route_id,
-            equipment_name=item.equipment_name,
-            is_mandatory=item.is_mandatory,
+_ROCK_FIELDS = {
+    "rope_length_m", "needs_quickdraws", "needs_cams", "needs_nuts", "needs_slings",
+    "needs_pitons", "protection", "note",
+}
+GEAR_FIELDS_BY_TYPE = {
+    RouteType.summer_climbing: _ROCK_FIELDS,
+    RouteType.winter_climbing: _ROCK_FIELDS | {"needs_ice_screws"},
+    RouteType.ice_climbing: _ROCK_FIELDS | {"needs_ice_screws"},
+    RouteType.ski_mountainering: {"rope_length_m", "needs_crampons_axe", "note"},
+}
+
+
+def basic_gear(route_type: RouteType) -> list[str]:
+    return list(_BASIC_GEAR[route_type])
+
+
+def _require_route_gear(data: RouteCreate | RouteUpdate) -> None:
+    """Polja opreme, ki ne spadajo k izbrani vrsti smeri, se zavrnejo."""
+    if data.gear is None:
+        return
+    entered = set(data.gear.model_dump(exclude_defaults=True))
+    irrelevant = sorted(entered - GEAR_FIELDS_BY_TYPE[data.route_type])
+    if irrelevant:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                f"Za {_ROUTE_TYPE_LABELS[data.route_type]} ne smeš vnesti opreme: "
+                f"{', '.join(irrelevant)}."
+            ),
         )
-        db.add(equipment)
-        created.append(equipment)
-    return created
+
+
+def _replace_route_gear(
+    db: Session, route_id: str, data: RouteGearData | None
+) -> RouteGear | None:
+    """Nadomesti opremo smeri (full-replace). Brez vnesenih podatkov se vrstica izbriše."""
+    old = db.get(RouteGear, route_id)
+    if old is not None:
+        db.delete(old)
+        db.flush()
+    if data is None or not data.model_dump(exclude_defaults=True):
+        return None
+    gear = RouteGear(route_id=route_id, **data.model_dump())
+    db.add(gear)
+    return gear
 
 
 def create_route(
     db: Session, data: RouteCreate, created_by: str
-) -> tuple[Route, list[RouteEquipment]]:
+) -> tuple[Route, RouteGear | None]:
     """
     Doda novo smer. Avtor (created_by) je vedno prijavljeni uporabnik.
     Besedilo opisa (data.description) se shrani kot datoteka, route_description_url
-    pa sestavi backend (uporabnik ne vnaša URL-ja sam). Oprema (data.equipment)
+    pa sestavi backend (uporabnik ne vnaša URL-ja sam). Oprema (data.gear)
     je neobvezna.
     """
     _require_route_grades(data)
+    _require_route_gear(data)
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
     route_id = str(uuid.uuid4())
-    fields = data.model_dump(exclude={"description", "equipment"})
+    fields = data.model_dump(exclude={"description", "gear"})
     route_description_url = _save_route_description(route_id, data.description)
 
     route = Route(
@@ -599,28 +625,28 @@ def create_route(
         **fields,
     )
     db.add(route)
-    db.flush()  # smer mora obstajati pred FK v route_equipment
+    db.flush()  # smer mora obstajati pred FK v route_gear
 
-    equipment = _replace_route_equipment(db, route_id, data.equipment)
+    gear = _replace_route_gear(db, route_id, data.gear)
 
     db.commit()
     db.refresh(route)
-    for item in equipment:
-        db.refresh(item)
-    return route, equipment
+    if gear is not None:
+        db.refresh(gear)
+    return route, gear
 
 
 def update_route(
     db: Session, route_id: str, data: RouteUpdate, user_id: str, is_admin: bool
-) -> tuple[Route, list[RouteEquipment], list[RouteImage]]:
+) -> tuple[Route, RouteGear | None, list[RouteImage]]:
     """
     Posodobi smer. Urejajo lahko: avtor smeri (created_by) ali uporabnik z
     vlogo admin (ureja katerokoli smer). Besedilo opisa se zapiše v novo
     datoteko (route_description_url se spremeni, stara datoteka se izbriše -
-    glej _save_route_description). Oprema (data.equipment) se v celoti zamenja
-    s podanim seznamom; slike (route_images) te operacije ne spremeni, le vrne
-    trenutno stanje. Ob kakrnsikoli spremembi se verified nastavi nazaj na
-    false, saj je smer spremenjena in jo je potrebno ponovno preveriti
+    glej _save_route_description). Oprema (data.gear) se v celoti zamenja;
+    slik (route_images) ta operacija ne spremeni, le vrne trenutno stanje.
+    Ob vsaki spremembi (avtorjevi ali adminovi) se verified nastavi nazaj na
+    false, saj je treba smer ponovno preveriti.
     """
     route = db.get(Route, route_id)
     if route is None:
@@ -628,10 +654,11 @@ def update_route(
     _require_route_owner(route, user_id, is_admin)
 
     _require_route_grades(data)
+    _require_route_gear(data)
     if db.get(Mountain, data.mountain_id) is None:
         raise HTTPException(status_code=404, detail="Gora ne obstaja")
 
-    fields = data.model_dump(exclude={"description", "equipment"})
+    fields = data.model_dump(exclude={"description", "gear"})
     old_description_url = route.route_description_url
     route.route_description_url = _save_route_description(route_id, data.description)
 
@@ -639,12 +666,12 @@ def update_route(
         setattr(route, key, value)
     route.verified = False
 
-    equipment = _replace_route_equipment(db, route_id, data.equipment)
+    gear = _replace_route_gear(db, route_id, data.gear)
 
     db.commit()
     db.refresh(route)
-    for item in equipment:
-        db.refresh(item)
+    if gear is not None:
+        db.refresh(gear)
 
     _delete_route_description_file(old_description_url)
 
@@ -657,7 +684,7 @@ def update_route(
         .scalars()
         .all()
     )
-    return route, equipment, images
+    return route, gear, images
 
 
 def delete_route(db: Session, route_id: str, user_id: str, is_admin: bool) -> None:

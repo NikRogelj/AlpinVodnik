@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from src.models import ReservationStatus, RouteType
+from src.models import ReservationStatus, RouteProtection, RouteType
 
 
 
@@ -79,17 +79,33 @@ class PasswordUpdate(BaseModel):
     new_password: str = Field(min_length=8, max_length=72)
 
 
-class RouteEquipmentOut(BaseModel):
+class RouteGearData(BaseModel):
+    """Dolžina vrvi (None = ni vneseno, 0 = ni potrebna) in potrebna oprema za varovanje."""
+
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    equipment_name: str
-    is_mandatory: bool | None = None
+    rope_length_m: int | None = Field(default=None, ge=0, le=100)
+    needs_quickdraws: bool = False
+    needs_cams: bool = False
+    needs_nuts: bool = False
+    needs_slings: bool = False
+    needs_pitons: bool = False
+    needs_ice_screws: bool = False
+    needs_crampons_axe: bool = False
+    protection: RouteProtection | None = None
+    note: str | None = Field(default=None, max_length=500)
 
+    @field_validator("rope_length_m")
+    @classmethod
+    def realistic_rope_length(cls, value: int | None) -> int | None:
+        if value is not None and 0 < value < 10:
+            raise ValueError("Dolžina vrvi mora biti 0 (ni potrebna) ali od 10 do 100 m.")
+        return value
 
-class RouteEquipmentCreate(BaseModel):
-    equipment_name: str = Field(min_length=1, max_length=100)
-    is_mandatory: bool = True
+    @field_validator("note")
+    @classmethod
+    def blank_note_is_none(cls, value: str | None) -> str | None:
+        return (value or "").strip() or None
 
 
 class RouteCreate(BaseModel):
@@ -120,8 +136,8 @@ class RouteCreate(BaseModel):
     approach_length_km: float | None = Field(default=None, ge=0)
     approach_description: str = Field(min_length=1)
 
-    # Neobvezen seznam opreme; na PUT se v celoti zamenja (enako kot ostala polja).
-    equipment: list[RouteEquipmentCreate] = Field(default_factory=list, max_length=50)
+    # Neobvezna tehnična oprema; na PUT se v celoti zamenja (enako kot ostala polja).
+    gear: RouteGearData | None = None
 
 
 class RouteUpdate(RouteCreate):
@@ -175,7 +191,8 @@ class RouteOut(BaseModel):
 
 class RouteDetailOut(RouteOut):
     verified: bool
-    equipment: list[RouteEquipmentOut] = []
+    gear: RouteGearData | None = None
+    basic_gear: list[str] = []  # osnovna oprema, določena glede na vrsto smeri
     images: list[RouteImageOut] = []
 
 

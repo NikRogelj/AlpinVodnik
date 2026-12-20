@@ -24,7 +24,7 @@ Alpinisti, turni smučarji in ljubitelji zahtevnejših gorskih vzponov v Sloveni
 ### Acceptance criteria (Zgodba 1: Ogled tehničnih podrobnosti)
 - **Given** da brskam po seznamu planinskih poti.
 - **When** kliknem na specifično pot
-- **Then** vidim podrobnosti poti, vključno s tehnično zahtevnostjo, predivdenim časom in seznamom priporočene opreme
+- **Then** vidim podrobnosti poti, vključno s tehnično zahtevnostjo, predivdenim časom ter osnovno in tehnično opremo za smer
 - **Given** da poskušam odpreti stran s podrobnosti poti
 - **When** povezava s podatkovno bazo spodleti ali je izbrana pot izbrisana
 - **Then** vidim prijazno sporočilo o napaki
