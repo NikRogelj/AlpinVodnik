@@ -91,12 +91,21 @@ CREATE TABLE route_images (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. Tabela opreme za smer
-CREATE TABLE route_equipment (
-    id VARCHAR(255) PRIMARY KEY,
-    route_id VARCHAR(255) NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
-    equipment_name VARCHAR(100) NOT NULL,     -- npr. 'Čelada', 'Cepin', 'Plezalni pas'
-    is_mandatory BOOLEAN DEFAULT TRUE          -- True = obvezna, False = priporočena oprema
+-- 7. Tehnična oprema za smer (največ ena vrstica na smer; NULL = ni vneseno)
+CREATE TYPE route_protection AS ENUM ('bolted', 'partial', 'unprotected');
+
+CREATE TABLE route_gear (
+    route_id VARCHAR(255) PRIMARY KEY REFERENCES routes(id) ON DELETE CASCADE,
+    rope_length_m INTEGER,                    -- NULL = ni vneseno, 0 = vrv ni potrebna
+    needs_quickdraws BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_cams BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_nuts BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_slings BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_pitons BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_ice_screws BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_crampons_axe BOOLEAN NOT NULL DEFAULT FALSE,
+    protection route_protection,
+    note VARCHAR(500)
 );
 
 -- 8. Tabela poročil o razmerah (popravljeni tuji ključi)
@@ -120,10 +129,9 @@ CREATE TABLE user_favorites (
 CREATE INDEX idx_routes_mountain ON routes(mountain_id);
 CREATE INDEX idx_routes_created_by ON routes(created_by);
 
--- Indeksi za hitro nalaganje slik in opreme smeri (route_id je v obeh primerih
--- edini filter; pri slikah se poleg tega filtrira/sortira po order_number)
+-- Indeksi za hitro nalaganje slik smeri (route_id je
+-- filter; poleg tega se filtrira/sortira po order_number)
 CREATE INDEX idx_route_images_route_order ON route_images(route_id, order_number);
-CREATE INDEX idx_route_equipment_route ON route_equipment(route_id);
 
 -- Indeksi za poročila o razmerah in priljubljene (route_id/user_id kot tuji
 -- ključi z ON DELETE CASCADE oz. SET NULL)

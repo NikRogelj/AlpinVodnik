@@ -154,17 +154,36 @@ class RouteImage(Base):
     )
 
 
-class RouteEquipment(Base):
-    __tablename__ = "route_equipment"
+class RouteProtection(str, enum.Enum):
+    bolted = "bolted"
+    partial = "partial"
+    unprotected = "unprotected"
 
-    id: Mapped[str] = mapped_column(String(255), primary_key=True)
+
+class RouteGear(Base):
+    """
+    Oprema, potrebna za smer (največ ena vrstica na smer): dolžina vrvi in katera
+    oprema za varovanje. rope_length_m: NULL = ni vneseno, 0 = vrv ni potrebna.
+    Katera polja so dovoljena pri kateri vrsti smeri, določa routes_service.
+    """
+
+    __tablename__ = "route_gear"
+
     route_id: Mapped[str] = mapped_column(
-        String(255), ForeignKey("routes.id", ondelete="CASCADE"), nullable=False
+        String(255), ForeignKey("routes.id", ondelete="CASCADE"), primary_key=True
     )
-    equipment_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    is_mandatory: Mapped[bool] = mapped_column(Boolean, server_default="true")
-
-    __table_args__ = (Index("idx_route_equipment_route", "route_id"),)
+    rope_length_m: Mapped[int | None] = mapped_column(Integer)
+    needs_quickdraws: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_cams: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_nuts: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_slings: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_pitons: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_ice_screws: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    needs_crampons_axe: Mapped[bool] = mapped_column(Boolean, server_default="false", nullable=False)
+    protection: Mapped[RouteProtection | None] = mapped_column(
+        Enum(RouteProtection, name="route_protection")
+    )
+    note: Mapped[str | None] = mapped_column(String(500))
 
 
 class ConditionReport(Base):
